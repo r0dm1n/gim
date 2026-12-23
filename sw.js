@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin internet.
-const CACHE = 'calistenia-202612231859';
+const CACHE = 'calistenia-202612232001';
 const SHELL = ["./","./index.html","./manifest.webmanifest","./maplibre-gl.js","./maplibre-gl.css","./icon-180.png","./icon-192.png","./icon-512.png"];
 // las fotos se guardan si se puede, sin frenar la instalación
 const FOTOS = ["./foto/abs.webp","./foto/ancha.webp","./foto/bici.webp","./foto/empuje.webp","./foto/movilidad.webp","./foto/pesas.webp","./foto/piernas.webp","./foto/tecnica.webp","./foto/tiron.webp","./foto/torso.webp","./foto/trote.webp"];

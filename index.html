@@ -1132,16 +1132,28 @@ const App = (() => {
   const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
 
   // ---------- estado
-  const NUEVO = () => ({ v: 1, nombre: 'Rodrigo', listo: false, eq: { silla: 1, mochila: 1, mesa: 1, mancuernas: 1, barra: 0 }, bici: 'fija', dias: 6, semana: SEMANAS[6].slice(), dur: 'normal', mol: [], resp: {}, pasos: {}, base: { lunes: lunesDe(hoy()), sem: 0 }, logs: [], kg: {}, med: [], tests: [], cfg: { sonido: 1, voz: 0 }, curso: null, cambio: {}, antes: ANTES[6].slice(), luego: LUEGO[6].slice(), extra: {}, trote: { n: 0, h: 0 }, plaza: null });
+  const NUEVO = () => ({ v: 1, nombre: 'Rodrigo', listo: false, eq: { silla: 1, mochila: 1, mesa: 1, mancuernas: 1, barra: 0 }, bici: 'fija', dias: 6, semana: SEMANAS[6].slice(), dur: 'normal', mol: [], resp: {}, pasos: {}, base: { lunes: lunesDe(hoy()), sem: 0 }, logs: [], kg: {}, med: [], tests: [], cfg: { sonido: 1, voz: 0 }, curso: null, cambio: {}, antes: ANTES[6].slice(), luego: LUEGO[6].slice(), extra: {}, trote: { n: 0, h: 0 }, plaza: null, inicio: null, cero: 1 });
   let S;
-  const cargar = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) return ponAlDia(Object.assign(NUEVO(), r), r); } catch (_) {} return NUEVO(); };
+  const cargar = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) { const s = ponAlDia(Object.assign(NUEVO(), r), r); return r.cero || !r.listo || localStorage.getItem('gim-salida') ? s : desdeCero(s) || s; } } catch (_) {} return NUEVO(); };
+  // partir de cero: plan, avance y medidas vuelven al inicio; lo de casa, la plaza y las respuestas quedan marcadas, y lo anterior se guarda aparte
+  const KV = 'calistenia-antes', leerAntes = () => { try { return JSON.parse(localStorage.getItem(KV)); } catch (_) { return null; } };
+  function desdeCero(s) {
+    const n = NUEVO(); ['nombre', 'eq', 'bici', 'dias', 'semana', 'antes', 'luego', 'mol', 'resp', 'cfg', 'plaza', 'gps', 'aire', 'rutas'].forEach(k => { if (s[k] !== undefined) n[k] = s[k]; });
+    try { localStorage.setItem(KV, JSON.stringify({ d: hoy(), s })); localStorage.setItem(KEY, JSON.stringify(n)); } catch (_) { return null; } return n;
+  }
+  const celular = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  // en el celular la semana 1 parte el día en que se abre la app; en otro equipo, con el primer entrenamiento. Si cae después del martes, dura hasta el domingo de la semana siguiente
+  function verInicio() {
+    if (!S.listo) return; if (!S.logs.length && !celular()) { S.inicio = null; return; } if (S.inicio) return;
+    const d = S.logs.reduce((a, l) => l.d < a ? l.d : a, S.logs.length ? S.logs[0].d : hoy()); S.inicio = d; S.base = { lunes: diaSem(d) < 2 ? lunesDe(d) : sumar(lunesDe(d), 7), sem: S.base.sem };
+  }
   // lo que guardaron versiones anteriores sigue sirviendo
   function ponAlDia(s, r) {
     // semanas de antes del trote: si no se habían tocado pasan a la nueva; si se cambiaron a mano se respetan y solo se suma el trote suave antes de la bici
     if (!r.antes) { const n = s.dias, igual = SEMANAS_V2[n] && SEMANAS_V2[n].every((x, i) => x === s.semana[i]); if (igual) { s.semana = SEMANAS[n].slice(); s.antes = ANTES[n].slice(); s.luego = LUEGO[n].slice(); } else { s.antes = s.semana.map(x => SES[x].k === 'bici' ? 'cal' : null); s.luego = s.semana.map(() => null); } }
     if (!s.trote || !(s.trote.n >= 0 && s.trote.n < TROTE.length)) s.trote = { n: 0, h: 0 }; if (s.eq.mancuernas == null) s.eq.mancuernas = 1; s.logs.forEach(l => { if (l.k === 'bici' && !l.bt) l.bt = 'suave'; }); return s; }
   let avisoGuardar = false;
-  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { if (!avisoGuardar) { avisoGuardar = true; toast('No se pudo guardar. Libera espacio o sal del modo privado.'); } } };
+  const guardar = () => { verInicio(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { if (!avisoGuardar) { avisoGuardar = true; toast('No se pudo guardar. Libera espacio o sal del modo privado.'); } } };
 
   // ---------- plan
   function semanaPlan(ref = hoy()) {
@@ -1272,7 +1284,7 @@ const App = (() => {
   const PC = { cal: 64, trote: 64, bici: 60, tiron: 66, empuje: 74, pesas: 56, movilidad: 68, tecnica: 62, abs: 68, ancha: 50 };
   // cabecera común de todas las secciones: título, una línea, foto y riel de color
   const cab = (t, atras, extra = '', o) => o ? `<header class="cbz ${o.r ? `k-${o.r}` : ''}"><div class="ctx"><div class="cab">${atras != null ? `<a class="icb" href="#/${atras}" aria-label="Volver">${ic('atras')}</a>` : ''}<h1>${t}</h1></div>${o.sub ? `<p>${o.sub}</p>` : ''}${extra}</div><span class="ph">${o.f ? foto(o.f).replace(/object-position:[^"]+/, `object-position:${o.f === 'ancha' ? 64 : 50}% ${PC[o.f] || 60}%`) : o.g}</span>${riel(o.r)}</header>` : `<header class="cab">${atras != null ? `<a class="icb" href="#/${atras}" aria-label="Volver">${ic('atras')}</a>` : ''}<h1>${t}</h1>${extra}</header>`;
-  const etapaTxt = sp => `Semana ${sp.w + 1} de 12, etapa ${PLAN.etapas[sp.et].n}${sp.suave ? ' (liviana)' : ''}${sp.ciclo > 1 ? `, ciclo ${sp.ciclo}` : ''}`;
+  const etapaTxt = sp => !S.inicio ? `Semana ${sp.w + 1} de 12, parte con tu primer entrenamiento` : `Semana ${sp.w + 1} de 12, etapa ${PLAN.etapas[sp.et].n}${sp.suave ? ' (liviana)' : ''}${sp.ciclo > 1 ? `, ciclo ${sp.ciclo}` : ''}`;
 
   // la semana en barras: un color por actividad, alto según los minutos
   const barrasDia = (e, viva) => e.map(x => x.k === 'off' ? '<u class="k-off"></u>' : `<u class="k-${x.k} ${x.ok ? 'ya' : ''}" style="--m:${x.min}"></u>`).join('');
@@ -1304,7 +1316,7 @@ const App = (() => {
     <div class="tras">${!hay && !(S.logs.some(l => l.d === f && l.k === 'trote')) ? `<button class="lk" data-a="sumaTrote" data-v="${f}">${ic('mas')}Sumar trote suave, ${minutos('cal')} min</button>` : ''}<button class="lk" data-a="cambiarDia" data-v="${i}">${ic('vuelta')}Cambiar lo de hoy</button></div></section>
     ${cta ? `<div class="cta">${cta}</div>` : ''}
     ${tira()}
-    <div class="cols"><div>${Coach.enHoy()}${pend.length ? `<p class="pend">Te falta de esta semana: ${pend.map(d => `<a href="#/dia/${diaSem(d)}">${nombreSes(sesDe(d)).toLowerCase()}</a>`).join(', ')}.</p>` : ''}</div>
+    <div class="cols"><div>${S.inicio ? '' : `<section class="rev"><h3>Tu plan está en cero</h3><p>La semana 1 parte el día en que hagas tu primer entrenamiento. Antes de eso no se cuenta ningún día.</p></section>`}${Coach.enHoy()}${pend.length ? `<p class="pend">Te falta de esta semana: ${pend.map(d => `<a href="#/dia/${diaSem(d)}">${nombreSes(sesDe(d)).toLowerCase()}</a>`).join(', ')}.</p>` : ''}</div>
     <div>${fz ? `<section><div class="fila"><h2>${fz.n}</h2>${durSeg()}</div>${listaPlan(fz.id)}</section>` : libre ? `<h2>Si quieres moverte</h2><nav class="ops">${[['cal', 'trote'], ['bici_suave', 'bici']].map(([id, k]) => `<a class="k-${k}" href="${enlaceDe(id, i)}">${ic(k)}<span><b>${nombreSes(id)}</b><small>${minutos(id)} minutos, a ritmo de conversación</small></span>${ic('ir')}</a>`).join('')}</nav>` : s ? `<h2>${s.n}</h2>${contenido(s.id)}` : ''}</div></div>`, 'p-hoy');
   };
   // lo que trae cada sesión por dentro
@@ -1393,6 +1405,7 @@ const App = (() => {
     <h2>Avisos</h2>${chk('cfg', 'sonido', S.cfg.sonido, 'Sonidos', 'En iPhone, quita el modo silencio para oírlos.')}${chk('cfg', 'voz', S.cfg.voz, 'Voz que anuncia cada ejercicio', 'Sirve para la bici, sin mirar la pantalla.')}
     <h2>Tu nombre</h2><input class="txt" data-i="nombre" value="${esc(S.nombre)}" maxlength="30" aria-label="Tu nombre" autocomplete="given-name">
     <h2>Respaldo</h2><p class="nota">Tu avance se guarda solo en este dispositivo. Guarda una copia de vez en cuando, o úsala para pasarlo a otro.</p><div class="bots"><button class="btn sec" data-a="exportar">Guardar copia</button><label class="btn sec">Cargar copia<input type="file" accept=".json,application/json" data-c="importar" hidden></label></div>
+    ${leerAntes() ? `<button class="lk" data-a="recuperar">Recuperar mi avance anterior</button>` : ''}<button class="lk" data-a="reiniciar">Reiniciar el plan desde cero</button>
     <button class="lk rojo" data-a="borrar">Borrar todo y empezar de nuevo</button></div></div>`);
   };
 
@@ -1404,7 +1417,7 @@ const App = (() => {
       () => `<div class="obt"><h1>¿Qué tienes en casa?</h1><p>Todo el plan funciona con lo que marques.</p>${Object.entries(NEED).map(([k, t]) => `<button class="chk" data-a="eq" data-v="${k}" role="switch" aria-checked="${!!S.eq[k]}"><span><b>${t}</b></span><i></i></button>`).join('')}<h3>Tu bici</h3>${seg('bici', [['fija', 'Estática'], ['calle', 'De calle']], S.bici)}</div>`,
       () => `<div class="obt"><h1>¿De dónde partes?</h1><p>Responde a ojo. Si algo queda fácil o difícil, se cambia en un toque.</p>${pr.map(p => `<fieldset><legend>${p.q}</legend><div class="chips">${p.o.map((o, k) => `<button data-a="resp" data-k="${p.id}" data-v="${k}" aria-pressed="${S.resp[p.id] === k}">${o}</button>`).join('')}</div></fieldset>`).join('')}</div>`,
       () => `<div class="obt"><h1>¿Alguna molestia?</h1><p>Partimos un peldaño más abajo en lo que cargue esa zona. Si no tienes ninguna, sigue.</p>${Object.entries(MOLESTIA).map(([k, m]) => `<button class="chk" data-a="mol" data-v="${k}" role="switch" aria-checked="${S.mol.includes(k)}"><span><b>${m.n}</b>${S.mol.includes(k) ? `<small>${m.tip}</small>` : ''}</span><i></i></button>`).join('')}</div>`,
-      () => `<div class="obt"><h1>¿Cuántos días a la semana?</h1><p>Tres son siempre de torso. El resto es trote y bici, y antes de pedalear entras en calor trotando.</p>${seg('dias', [[4, '4 días'], [5, '5 días'], [6, '6 días']], S.dias)}<ol class="plan mini-d">${S.semana.map((s, i) => { const e = [S.antes[i], s, S.luego[i]].filter(Boolean); return `<li><span class="dn"><b>${DIAS[i]}</b></span><span class="ds"><b>${junta(e.map(x => SES[x].n))}</b></span><span class="pts3">${e.map(x => `<i class="pt k-${SES[x].k}"></i>`).join('')}</span></li>`; }).join('')}</ol></div>`];
+      () => `<div class="obt"><h1>¿Cuántos días a la semana?</h1><p>Tres son siempre de torso. El resto es trote y bici, y antes de pedalear entras en calor trotando. ${celular() ? 'La semana 1 parte hoy.' : 'La semana 1 parte con tu primer entrenamiento, el día que tú decidas.'}</p>${seg('dias', [[4, '4 días'], [5, '5 días'], [6, '6 días']], S.dias)}<ol class="plan mini-d">${S.semana.map((s, i) => { const e = [S.antes[i], s, S.luego[i]].filter(Boolean); return `<li><span class="dn"><b>${DIAS[i]}</b></span><span class="ds"><b>${junta(e.map(x => SES[x].n))}</b></span><span class="pts3">${e.map(x => `<i class="pt k-${SES[x].k}"></i>`).join('')}</span></li>`; }).join('')}</ol></div>`];
     const falta = ob.i === 2 && pr.some(p => S.resp[p.id] == null);
     return `<main id="v" class="ob" tabindex="-1"><div class="obp" aria-hidden="true">${P.map((_, i) => `<i class="${i <= ob.i ? 'on' : ''}"></i>`).join('')}</div>${P[ob.i]()}<div class="obb">${ob.i ? `<button class="btn sec" data-a="obAtras">Atrás</button>` : ''}<button class="btn" data-a="obSig" ${falta ? 'disabled' : ''}>${ob.i === 0 ? 'Partir' : ob.i === P.length - 1 ? 'Armar mi plan' : 'Seguir'}</button></div></main>`;
   };
@@ -1552,7 +1565,7 @@ const App = (() => {
     semN: v => { const sp = semanaPlan(), n = Math.max(0, sp.n + +v); S.base = { lunes: lunesDe(hoy()), sem: n }; guardar(); render(); },
     resp: (v, el) => { S.resp[el.dataset.k] = +v; guardar(); render(); },
     obAtras: () => { ob.i--; render(); scrollTo(0, 0); },
-    obSig: () => { if (ob.i < 4) { ob.i++; render(); scrollTo(0, 0); return; } nivelar(); S.listo = true; S.inicio = hoy(); S.base = { lunes: lunesDe(hoy()), sem: 0 }; guardar(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); location.hash = '#/test'; render(); scrollTo(0, 0); },
+    obSig: () => { if (ob.i < 4) { ob.i++; render(); scrollTo(0, 0); return; } nivelar(); S.listo = true; S.base = { lunes: lunesDe(hoy()), sem: 0 }; guardar(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); location.hash = '#/test'; render(); scrollTo(0, 0); },
     cambiarDia: v => { const f = semanaFechas()[+v], m = sesDe(f), op = (k, l, on) => `<div class="chips">${l.map(([q, n]) => `<button data-a="fijaExtra" data-k="${f}/${k}" data-v="${q}" aria-pressed="${q === (on || '')}">${n}</button>`).join('')}</div>`, tr = SES[m].k === 'trote'; hoja(`<h2>${f === hoy() ? 'Hoy' : DIAS[+v]}</h2><p class="nota">Cambia solo esta semana. Para cambiarlo siempre, ve a Ajustes.</p>${tr ? '' : `<h3 class="sep">Antes</h3>${op('a', OPA, antesDe(f))}`}<h3 class="sep">Sesión principal</h3><ul class="elige">${visibles().map(([k, x]) => `<li><button class="k-${x.k}" data-a="fijarDia" data-k="${f}" data-v="${k}" aria-pressed="${k === m}"><i class="pt k-${x.k}"></i><b>${x.n}</b><small>${x.k === 'off' ? '' : minutos(k) + ' min'}</small></button></li>`).join('')}</ul><h3 class="sep">Después</h3>${op('l', OPL.filter(([k]) => !k || k !== m && !(k === 'bici_suave' && SES[m].k === 'bici')), luegoDe(f))}`); },
     fijarDia: (v, el) => { const f = el.dataset.k; if (v === S.semana[diaSem(f)]) delete S.cambio[f]; else S.cambio[f] = v; delete S.extra[f]; limpiaCambios(); guardar(); cerrarHoja(); render(); },
     fijaExtra: (v, el) => { const [f, k] = el.dataset.k.split('/'); S.extra[f] = { a: antesDe(f), l: luegoDe(f), [k]: v || null }; limpiaCambios(); guardar(); render(); A.cambiarDia(diaSem(f)); },
@@ -1588,7 +1601,11 @@ const App = (() => {
     biciOn: () => { abrirAudio(); B.on = !B.on; B.ult = Date.now(); if (B.on && B.j < 0) latBici(); pintarBici(); }, finBici: () => finBici(),
     exportar: async () => { S.copia = hoy(); guardar(); const t = JSON.stringify({ ...S, trazas: Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith(Salida.KR)).map(k => [k.slice(Salida.KR.length), JSON.parse(localStorage.getItem(k))])) }), n = `gim-${hoy()}.json`; try { const f = new File([t], n, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /iP(hone|ad|od)|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Copia guardada en tus descargas'); },
     borrar: () => hoja(`<h2>¿Borrar todo?</h2><p>Se pierden tus entrenamientos, medidas y peldaños. No se puede deshacer.</p><div class="bots col"><button class="btn" data-a="cerrar">No, conservar</button><button class="lk rojo" data-a="borrarSi">Sí, borrar todo</button></div>`),
-    borrarSi: () => { cerrarHoja(); S = NUEVO(); guardar(); Object.keys(localStorage).filter(k => k.startsWith('gim-')).forEach(k => localStorage.removeItem(k)); ob = { i: 0 }; location.hash = '#/'; render(); },
+    reiniciar: () => hoja(`<h2>¿Reiniciar desde cero?</h2><p>El plan, el historial, el test y las medidas vuelven a cero. Lo que llevas queda guardado en este dispositivo y puedes recuperarlo desde Ajustes${leerAntes() ? ', en lugar del avance anterior que tienes guardado' : ''}.</p><div class="bots col"><button class="btn" data-a="cerrar">No, seguir como estoy</button><button class="lk" data-a="reiniciarSi">Sí, reiniciar</button></div>`),
+    reiniciarSi: () => { cerrarHoja(); const n = desdeCero(S); if (!n) { toast('No se pudo guardar tu avance, así que no reinicié nada.'); return; } S = n; ob = { i: 0 }; location.hash = '#/'; render(); },
+    recuperar: () => { const a = leerAntes(); if (!a) return; hoja(`<h2>¿Recuperar tu avance anterior?</h2><p>Vuelve lo que tenías el ${corta(a.d)}: ${pl(a.s.logs.length, 'sesión', 'sesiones')}, tus medidas y tus peldaños. Lo de ahora queda guardado en su lugar.</p><div class="bots col"><button class="btn" data-a="cerrar">No, seguir como estoy</button><button class="lk" data-a="recuperarSi">Sí, recuperar</button></div>`); },
+    recuperarSi: () => { const a = leerAntes(); cerrarHoja(); if (!a) return; try { localStorage.setItem(KV, JSON.stringify({ d: hoy(), s: S })); } catch (_) { toast('No se pudo guardar lo de ahora, así que no cambié nada.'); return; } S = ponAlDia(Object.assign(NUEVO(), a.s, { cero: 1 }), a.s); guardar(); location.hash = '#/'; render(); toast('Avance recuperado'); },
+    borrarSi: () => { cerrarHoja(); localStorage.removeItem(KV); S = NUEVO(); guardar(); Object.keys(localStorage).filter(k => k.startsWith('gim-')).forEach(k => localStorage.removeItem(k)); ob = { i: 0 }; location.hash = '#/'; render(); },
   };
   function limpiaCambios() { const l = lunesDe(hoy()); [S.cambio, S.extra].forEach(o => Object.keys(o).forEach(k => { if (k < l) delete o[k]; })); }
   const nro = s => parseFloat(($(s).value || '').replace(',', '.'));
