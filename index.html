@@ -214,6 +214,22 @@ input:not([type=file]),select{min-height:50px;border:1.5px solid var(--l2);borde
 .cif:has(>div:nth-child(4):last-child){grid-template-columns:1fr 1fr}
 @media(min-width:760px){.cif:has(>div:nth-child(4):last-child){grid-template-columns:repeat(4,auto)}}
 @media(max-width:370px){.caja .seg button{padding:6px 5px;font-size:.88rem}.caja,.esc,.cols .rev{padding:16px 14px}}
+/* el trote, la bici y la fuerza como disciplinas, con el mismo peso */
+.discs{display:grid;gap:14px;margin-bottom:14px}.disc{display:grid;grid-template-columns:34% 1fr;background:var(--b);border-radius:var(--r);overflow:hidden;border-bottom:12px solid var(--c)}.disc>.ph{height:100%;min-height:200px;border-radius:0;position:relative}.disc>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.disc>div{padding:16px 16px 6px;min-width:0}.disc h2{margin:0}.disc p{color:var(--g);margin:4px 0 6px;line-height:1.3}.disc ul{list-style:none;margin:0;padding:0}.disc li{border-top:1px solid var(--l)}.disc li a{display:flex;align-items:center;gap:8px;min-height:58px;padding:7px 0;text-decoration:none;line-height:1.25}.disc li a>span{flex:1;min-width:0}.disc li b,.disc li small{display:block}.disc li small{color:var(--g)}.disc li .ic{flex:none;color:var(--g);width:20px;height:20px}
+@media(min-width:900px){.discs{grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}}
+/* de a dos */
+.quien{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border-top:1px solid var(--l);margin-top:10px;padding-top:12px}.quien>span{font-weight:600}.quien .seg{flex:1 1 190px;max-width:260px}.quien .lk{padding:6px 0}
+.kl{color:#3F5A2A!important;margin-top:3px}.kl b{display:inline!important;font-size:inherit!important}
+.fk{display:flex;align-items:center;gap:14px;padding:9px 0;min-height:70px;line-height:1.25}.fk b,.fk small{display:block}.fk small{color:var(--g)}
+.regla{margin:0;padding-left:20px}.regla li{margin:6px 0}
+.duos{display:grid;grid-template-columns:1fr 1fr;gap:2px;flex:1 1 38dvh;min-height:200px;position:relative;background:var(--b)}.play .duos .cancha{height:100%;min-height:0}.cancha.nino{background:#DDE6D5}
+.kid{background:#E9EFE3;border-radius:14px;padding:11px 14px;margin:14px 0 10px;text-align:left;line-height:1.3}.kid p{margin:0}.kid span{color:#3F5A2A;font-weight:600}.kid span::after{content:":"}.kid em{display:block;font-style:normal}.kid small{display:block;color:var(--g);margin-top:3px}.kid .lk{min-height:40px;padding:4px 0 0}
+.cq{text-align:left;margin:4px 0 10px}.cq summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.regla{list-style:disc}.tiras+.ops{background:var(--b);border-radius:var(--r);padding:6px 18px;margin-bottom:14px}.tiras+.ops a:first-child{border-top:0}.pend{margin:0 0 14px}
+.cq summary{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* con dos figuras y poca altura, primero lo que hace cada uno */
+@media(max-height:620px){.play .duos{min-height:120px;flex:1 1 22dvh}.pan:has(.kid){padding-top:12px}.pan:has(.kid) h1{font-size:1.6rem}.pan:has(.kid) .nn{font-size:3.2rem;line-height:1}.pan:has(.kid) .ng{margin:4px 0}.pan:has(.kid) .ng .icb{width:52px;height:52px}.pan:has(.kid) .ser,.kid small{display:none}.kid{margin:6px 0;padding:8px 12px}.kid .lk{min-height:34px;padding:0}.pan:has(.kid) .reloj{font-size:3.6rem;line-height:1}}
+@media (orientation:landscape) and (max-height:480px){.pan:has(.kid){padding-top:58px}.pan:has(.kid) .sub{display:none}.pan:has(.kid) .kid .lk{display:none}}
 
 </style>
 </head>
@@ -334,7 +350,7 @@ const Fig = (() => {
     if (m.oblicuo) to += blob(-5.6, 9.5, 1.7, 5.5) + blob(5.6, 9.5, 1.7, 5.5);
     to += `<path d="M${q(o(-7.4, 2.5))}L${q(o(7.4, 2.5))}L${q(o(8, -4))}L${q(o(-8, -4))}Z" fill="${C.shorts}"/>`;
     const hc = add(c, u, L.neck + 3), hd = P(tube([add(c, u, 2), hc], [3.4, 3.2]), C.body) + circ(hc, L.head, C.body) +
-      (back ? circ(add(hc, u, .4), 6.6, C.hair) : `<path d="M${q(add(add(hc, r, -6.8), u, 1))}A7 7 0 0 1 ${q(add(add(hc, r, 6.8), u, 1))}Q${q(add(hc, u, 4.4))} ${q(add(add(hc, r, -6.8), u, 1))}Z" fill="${C.hair}"/>`);
+      (back ? circ(add(hc, u, .4), L.head - .4, C.hair) : `<path d="M${q(add(add(hc, r, .2 - L.head), u, 1))}A${L.head} ${L.head} 0 0 1 ${q(add(add(hc, r, L.head - .2), u, 1))}Q${q(add(hc, u, L.head * .63))} ${q(add(add(hc, r, .2 - L.head), u, 1))}Z" fill="${C.hair}"/>`);
     let g = LL.g + LR.g;
     if (m.cuadriceps) g += belly(hR, LR.kn, 1, .3, 3, C.m, .5, .95) + belly(hL, LL.kn, 1, .3, 3, C.m, .5, .95);
     return { g: (p.under === 'b' ? AL.g : '') + g + hd + to + (p.under === 'b' ? '' : AL.g) + AR.g, w: AR.w, wf: AL.w, h: p.h, s: c, u, fr: r, an: LR.an, kn: LR.kn };
@@ -379,7 +395,13 @@ const Fig = (() => {
     return def.f[0];
   }
   // devuelve el interior del svg en el segundo indicado
-  function frame(def, sec) {
+  // la misma pose en versión niño: más chico, con la cabeza proporcionalmente más grande y otra polera
+  const NINO = { shirt: '#55793A', shirtF: '#3E5A2A', shorts: '#8A6A3B', shortsF: '#6B5230', shoe: '#1A7199', shoeFar: '#125271', hair: '#5A3D26' };
+  function frame(def, sec, nino) {
+    if (!nino) return cuadro(def, sec); const c = { ...C }, h = L.head; Object.assign(C, NINO); L.head = 8.8;
+    try { return `<g transform="translate(20.4 0) scale(.76)">${cuadro({ ...def, m: {} }, sec)}</g>`; } finally { Object.assign(C, c); L.head = h; }
+  }
+  function cuadro(def, sec) {
     if (def.bike) return bike((sec * 1.15 * Math.PI * 2) % (Math.PI * 20), def.bike === 'fija');
     const p = poseAt(def, sec), m = def.m || {};
     const r = def.front ? front(p, m, def.back) : side(p, m);
@@ -404,7 +426,7 @@ const Fig = (() => {
     const v = def.vb || [0, 170, 120], x = v[0] - 400, w = v[1] + 800;
     return def.top ? '' : `<rect x="${x}" y="0" width="${w}" height="400" fill="#CDD5CB"/>`;
   }
-  const svg = (def, sec = 0, cls = '') => `<svg class="fig ${cls}" viewBox="${viewBox(def)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${court(def)}<g class="fig-b">${frame(def, sec)}</g></svg>`;
+  const svg = (def, sec = 0, cls = '', nino = 0) => `<svg class="fig ${cls}" viewBox="${viewBox(def)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${court(def)}<g class="fig-b">${frame(def, sec, nino)}</g></svg>`;
 
   // reproductor
   const live = new Set(); let raf = 0;
@@ -413,14 +435,14 @@ const Fig = (() => {
       if (!o.el.isConnected) { live.delete(o); return; }
       if (o.paused || document.hidden) { o.last = now; return; }
       o.sec += Math.min(.1, (now - (o.last || now)) / 1000) * o.speed; o.last = now;
-      o.g.innerHTML = frame(o.def, o.sec);
+      o.g.innerHTML = frame(o.def, o.sec, o.nino);
     });
     raf = live.size ? requestAnimationFrame(tick) : 0;
   }
   function play(el, def, opt = {}) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.innerHTML = svg(def, def.still || 0);
-    const o = { el, def, g: el.querySelector('.fig-b'), sec: def.still || 0, speed: opt.speed || 1, paused: still || !!opt.paused };
+    el.innerHTML = svg(def, def.still || 0, '', opt.nino);
+    const o = { el, def, nino: opt.nino, g: el.querySelector('.fig-b'), sec: def.still || 0, speed: opt.speed || 1, paused: still || !!opt.paused };
     live.add(o); if (!raf) raf = requestAnimationFrame(tick);
     return o;
   }
@@ -476,6 +498,7 @@ const Poses = (() => {
   D.fondos_dobladas = dip([98, 4], 90, []); D.fondos_estiradas = dip([113, 5], 25, []);
   D.fondos_elevados = dip([114, 31], 25, [['chair', 105, 26, 28, 1]], 2); D.fondos_mochila = dip([113, 5], 25, [['packLap']]);
   p = push({ ax: 34, hy: 41, ft: 118, lead: 13, bot: 15 }); D.tri_mesa = { ...reps(p.a, p.b, 1.8, 1.1), o: [['table', p.hand[0] - 6, 52, 39]] };
+  p = push({ ax: 58, knees: 1, lead: -3, bot: 10 }); D.cerrada_rod = reps(p.a, p.b); p = push({ ax: 34, lead: -3, bot: 9 }); D.cerrada = reps(p.a, p.b);
   // ---------- tirón
   const lean = t => { const q = straight([96, 4], t, LEG); return { h: q.h, t, k: [96, 4] }; };
   D.remo_toalla = { ...reps(F({ ...lean(-31), a: [87, 62] }), F({ ...lean(-11), a: [92, 62] }), 1, 1.6), o: [['wall', 124], ['towel', [125, 58]]] };
@@ -534,6 +557,7 @@ const Poses = (() => {
   const fp = (sy, piv, low, knee) => { const t = Math.acos((sy - piv[1]) / (low + 28)) * 180 / Math.PI, q = straight(piv, t, low); return F({ h: q.h, t, a: [q.s[0] + 13, 2], k: knee ? [piv[0] - 19, piv[1] + 10] : piv, ft: knee ? -60 : 155, hd: -4, hf: 90 }); };
   const still = (a, dy = .9) => ({ f: [a, F({ ...a, h: [a.h[0], a.h[1] + dy] })], d: [1.7, 1.7] });
   D.plancha_rodillas = still(fp(17.5, [56, 4], 23, 1)); D.plancha = still(fp(17.5, [34, 6], LEG));
+  { const q = fp(17.5, [34, 6], LEG), t = solveT([34, 6], LEG, q.a, 28.8, 45, q.t), r = straight([34, 6], t, LEG); D.esfinge = reps(F({ h: r.h, t, a: q.a, k: [34, 6], ft: 150, hd: -6, hf: 90 }), q, 1.7, 1.2); }
   const holl = F({ h: [84, 7], t: -76, a: [30, 27], k: [127, 17], ft: 70, hd: 14, c: 3 });
   D.hollow = { f: [holl, F({ ...holl, t: -73, k: [127, 15], a: [31, 30] })], d: [1.3, 1.3] };
   const lr = k => F({ h: [80, 7], t: -90, a: [79, 3], k, ft: 60, hd: 4, hf: 90 });
@@ -565,6 +589,19 @@ const Poses = (() => {
   D.puente_uno = reps(brg(2, [101, 4], { l: [114, 31], fl: 30 }), brg(40, [101, 4], { l: [112, 46], fl: 40 }), 1.2, 1.1, .5);
   D.puente_silla = { ...reps(brg(2, [103, 32]), brg(42, [103, 32]), 1.2, 1.1, .5), o: [['chair', 96, 27, 28, 1]] };
   D.femoral_toalla = { f: [brg(36, [96, 5], { ft: 60 }), brg(17, [121, 5], { ft: 40 }), brg(17, [121, 5], { ft: 40 })], d: [2, .1, 1.5], o: [['towelFloor']] };
+  const tal = (y, o = {}) => F({ ...st, h: [78, 49 + y], a: [101, 74 + y], k: [78, 4 + y], ft: 90 + y * 7, ...o });
+  D.talones = { ...reps(tal(0), tal(6), 1, 1.7, .5), o: [['wall', 104]] };
+  D.talones_uno = { ...reps(tal(0, { l: [62, 22], fl: 165 }), tal(6, { l: [62, 28], fl: 165 }), 1, 1.8, .5), o: [['wall', 104]] };
+  // ---------- para niños
+  const oso = (a, b, k, l, y = 33) => F({ h: [56, y], t: 99, a, b, k, l, ft: 145, fl: 145, hd: -14, hf: 90 });
+  D.n_oso = { f: [oso([96, 2], [79, 2], [32, 6], [49, 6]), oso([88, 2], [88, 7], [40, 6], [40, 11], 34), oso([79, 2], [96, 2], [49, 6], [32, 6]), oso([88, 7], [88, 2], [40, 11], [40, 6], 34)], d: [.32, .32, .32, .32] };
+  const can = (a, b, k, l, y = 19) => F({ h: [82, y], t: -64, a, b, k, l, ft: 80, fl: 80, ea: 1, hf: 270, hd: 24 });
+  D.n_cangrejo = { f: [can([54, 2], [46, 2], [112, 4], [103, 4]), can([50, 2], [50, 6], [107, 4], [107, 8], 20), can([46, 2], [54, 2], [103, 4], [112, 4]), can([50, 6], [50, 2], [107, 8], [107, 4], 20)], d: [.32, .32, .32, .32] };
+  const rn = F({ h: [70, 21], t: 44, a: [97, 14], k: [78, 4], hd: -20 });
+  D.n_rana = { f: [rn, rn, F({ h: [84, 60], t: 6, a: [95, 112], k: [80, 17], ft: 150 }), rn], d: [.45, .35, .4, .3], vb: [0, 180, 138] };
+  D.n_remo = { ...reps(F({ h: [56, 7], t: 14, a: [90, 24], k: [101, 6], ft: 10 }), F({ h: [56, 7], t: -10, a: [70, 21], k: [101, 6], ft: 10 }), .9, 1.5), o: [['towelFoot']] };
+  const fla = t => ({ h: [85 - t * .4, 52], t, a: [123, 84 - t], b: [46, 84 + t], k: [86, 8], l: [88, 33], ea: 1, eb: -1, kl: -1, ft: 178, fl: 150 });
+  D.n_flamenco = { front: 1, f: [fla(-2), fla(2)], d: [1.3, 1.3] };
   // ---------- cardio y movilidad
   const mr = (k, l, a, b, y = 49) => F({ h: [82, y], t: 3, a, b, k, l, ft: 95, fl: 95 });
   D.marcha = { f: [mr([82, 4], [96, 32], [97, 66], [73, 50]), mr([82, 4], [83, 5], [84, 50], [84, 50]), mr([96, 32], [82, 4], [73, 50], [97, 66]), mr([83, 5], [82, 4], [84, 50], [84, 50])], d: [.28, .28, .28, .28], still: .01 };
@@ -599,8 +636,8 @@ const Poses = (() => {
   D.t_lateral = { front: 1, f: [pl(66, 45, 17, 12), pl(82, 49, 6, 6, 8), pl(98, 45, 12, 17), pl(82, 49, 6, 6, 8)], d: [.3, .3, .3, .3], still: .01 };
   D.t_panto = { ...still(F({ h: [68, 40], t: 16, a: [103, 71], k: [84, 4], l: [41, 4], fl: 90 }), .6), o: [['wall', 106]] };
   // encuadre: cerrado para los ejercicios de suelo y de pie
-  'crunch crunch_alto crunch_inv situp crunch_peso rompe_suelo press_suelo pullover flex_rodillas flex_completa flex_diamante flex_declinada flex_pseudo superman plancha_inv bicho plancha_rodillas plancha hollow elev_piernas navaja lateral lateral_rod lateral_cadera bici_abd giro puente puente_uno puente_silla femoral_toalla escalador gato perro_plancha nino cobra isquios pica_sosten pica_flex remo_mesa_dobl remo_mesa remo_mesa_elev fondos_elevados'.split(' ').forEach(k => { D[k].vb = [14, 142, 92]; });
-  'curl_manc curl_martillo curl_conc patada_manc remo_inclinado remo_manc curl_toalla curl_mochila curl_unamano sentadilla zancada marcha bisagra cuad_pie triceps_est flexor t_lugar t_talones t_rodillas t_lateral t_panto'.split(' ').forEach(k => { D[k].vb = [12, 140, 116]; });
+  'crunch crunch_alto crunch_inv situp crunch_peso rompe_suelo press_suelo pullover flex_rodillas flex_completa flex_diamante flex_declinada flex_pseudo superman plancha_inv bicho plancha_rodillas plancha hollow elev_piernas navaja lateral lateral_rod lateral_cadera bici_abd giro puente puente_uno puente_silla femoral_toalla escalador gato perro_plancha nino cobra isquios pica_sosten pica_flex remo_mesa_dobl remo_mesa remo_mesa_elev fondos_elevados cerrada cerrada_rod esfinge n_oso n_cangrejo n_remo'.split(' ').forEach(k => { D[k].vb = [14, 142, 92]; });
+  'curl_manc curl_martillo curl_conc patada_manc remo_inclinado remo_manc curl_toalla curl_mochila curl_unamano sentadilla zancada marcha bisagra cuad_pie triceps_est flexor t_lugar t_talones t_rodillas t_lateral t_panto talones talones_uno n_flamenco'.split(' ').forEach(k => { D[k].vb = [12, 140, 116]; });
   // momento más representativo para la miniatura (segundos)
   Object.values(D).forEach(d => { if (d.still == null) d.still = d.bike ? .3 : d.f.length >= 3 ? d.d[0] + d.d[1] * .5 : 0; });
   D.circulos.still = .25; D.bicho.still = 1.3; D.angel.still = 1; D.jacks.still = .4; D.burpee.still = 1.25; D.navaja.still = 1.2; D.femoral_toalla.still = .3; D.manos_flex.still = 0; D.dom_negativa.still = .4; ['curl_manc', 'curl_martillo', 'curl_conc', 'patada_manc', 'remo_inclinado', 'remo_manc', 'rompe_suelo', 'press_suelo', 'pullover', 'tri_nuca', 'lateral_manc', 'press_manc', 'situp'].forEach(k => { D[k].still = D[k].d[0] * .8; });
@@ -633,6 +670,10 @@ const EX = {
   manos_flex: { n: 'Flexión en parada de manos', mus: ['hombro', 'triceps', 'abdomen'], r: [3, 8], como: ['Parada de manos con talones en la pared.', 'Baja controlado hasta tocar el cojín con la cabeza.', 'Empuja hasta estirar los brazos.'], ojo: 'Codos hacia adelante, no abiertos a los lados.' },
 
   tri_pared: { n: 'Extensión de tríceps en pared', mus: ['triceps', 'hombro'], r: [10, 18], como: ['Manos en la pared a la altura de la frente, juntas.', 'Dobla solo los codos y acerca la frente a las manos.', 'Empuja hasta estirar los brazos.'], ojo: 'Los codos apuntan al suelo, no hacia afuera.' },
+  cerrada_rod: { n: 'Flexión cerrada con rodillas', mus: ['triceps', 'pecho', 'hombro'], r: [6, 12], como: ['Rodillas en el suelo, manos justo bajo los hombros.', 'Baja con los codos rozando las costillas.', 'Empuja hasta estirar los brazos.'], ojo: 'Si los codos se abren, el tríceps deja de trabajar.' },
+  cerrada: { n: 'Flexión cerrada', mus: ['triceps', 'pecho', 'hombro', 'abdomen'], r: [6, 12], como: ['Manos bajo los hombros, cuerpo recto y abdomen apretado.', 'Baja en 2 segundos con los codos pegados al cuerpo.', 'Sube apretando los tríceps.'], ojo: 'Los codos apuntan hacia atrás todo el tiempo.' },
+  esfinge: { n: 'Flexión esfinge', mus: ['triceps', 'hombro', 'abdomen'], r: [5, 10], como: ['Parte en plancha, con los antebrazos en el suelo.', 'Empuja con las palmas y estira los dos codos a la vez.', 'Baja lento hasta apoyar los antebrazos.'], ojo: 'Si no puedes subir parejo, adelanta un poco las manos.' },
+  // los fondos en silla quedan solo para leer sesiones antiguas: llevan el hombro más allá de su rango
   fondos_dobladas: { n: 'Fondos en silla, rodillas dobladas', need: ['silla'], mus: ['triceps', 'hombro'], r: [8, 15], como: ['Silla contra la pared, manos en el borde junto a la cadera.', 'Rodillas dobladas, espalda cerca de la silla.', 'Baja hasta que el codo forme un ángulo recto y sube.'], ojo: 'No bajes más que eso: el hombro sufre.' },
   fondos_estiradas: { n: 'Fondos en silla, piernas estiradas', need: ['silla'], mus: ['triceps', 'hombro', 'pecho'], r: [8, 15], como: ['Igual que antes, pero con las piernas estiradas y los talones en el suelo.', 'Baja recto, rozando la silla con la espalda.', 'Sube hasta estirar los codos.'], ojo: 'Hombros lejos de las orejas.' },
   tri_mesa: { n: 'Extensión de tríceps en mesa', need: ['mesa'], mus: ['triceps', 'hombro', 'abdomen'], r: [6, 12], como: ['Manos juntas en el borde de una mesa firme, cuerpo inclinado y recto.', 'Dobla los codos y baja la cabeza por debajo del borde.', 'Estira los codos para volver.'], ojo: 'La cadera no se dobla: todo el movimiento es del codo.' },
@@ -685,6 +726,9 @@ const EX = {
   puente_silla: { n: 'Puente con pies en silla', need: ['silla'], mus: ['gluteo', 'femoral'], r: [10, 16], como: ['Talones sobre una silla apoyada en la pared.', 'Sube la cadera hasta alinear rodillas y hombros.', 'Baja lento.'], ojo: 'Tira los talones hacia ti para sentir la parte de atrás del muslo.' },
   femoral_toalla: { n: 'Deslizamiento con toalla', mus: ['femoral', 'gluteo'], r: [5, 10], como: ['En puente, con los talones sobre una toalla en piso liso.', 'Desliza los pies hacia adelante sin apoyar la cadera.', 'Recógelos de vuelta.'], ojo: 'Si cuesta mucho, haz solo la parte de estirar.' },
 
+  talones: { n: 'Elevación de talones', mus: ['pantorrilla'], r: [12, 20], como: ['De pie, manos apoyadas en la pared y pies al ancho de la cadera.', 'Sube los talones lo más alto que puedas y aguanta un segundo.', 'Baja en 3 segundos hasta apoyar.'], ojo: 'El peso va sobre el dedo gordo, sin caer hacia afuera.' },
+  talones_uno: { n: 'Elevación de talón a una pierna', lado: 1, mus: ['pantorrilla'], r: [8, 15], como: ['Manos en la pared y un pie en el aire.', 'Sube el talón del pie de apoyo, sin doblar la rodilla.', 'Baja en 3 segundos.'], ojo: 'Si no llegas arriba, vuelve a hacerlo con los dos pies.' },
+
   marcha: { n: 'Marcha con rodillas arriba', t: 'seg', mus: ['cuadriceps', 'abdomen'], r: [30, 45], como: ['En el lugar, sube las rodillas a la altura de la cadera.', 'Mueve los brazos como al trotar.', 'Ritmo que te permita hablar.'], ojo: 'Tronco derecho.' },
   jacks: { n: 'Saltos de tijera', t: 'seg', mus: ['cuadriceps', 'hombro', 'pecho'], r: [30, 45], como: ['Salta abriendo piernas y subiendo los brazos.', 'Vuelve al centro en el siguiente salto.', 'Cae suave, con la punta del pie.'], ojo: 'Sin salto: abre una pierna a la vez.' },
   escalador: { n: 'Escaladores', t: 'seg', mus: ['abdomen', 'hombro', 'cuadriceps'], r: [30, 45], como: ['Posición de flexión, brazos estirados.', 'Lleva las rodillas al pecho alternando.', 'La cadera se queda baja y quieta.'], ojo: 'Si pierdes la forma, baja el ritmo.' },
@@ -732,7 +776,7 @@ Object.entries(EX).forEach(([k, e]) => { e.id = k; e.fig = k; e.t = e.t || 'rep'
 const FAM = {
   empuje: { n: 'Flexiones', z: 'Pecho', p: ['flex_pared', 'flex_inclinada', 'flex_rodillas', 'flex_completa', 'flex_diamante', 'flex_declinada', 'flex_pseudo', 'flex_unamano'] },
   hombro: { n: 'Hombros', z: 'Hombros', p: ['pica_sosten', 'pica_flex', 'pica_elevada', 'manos_pared', 'manos_negativa', 'manos_flex'] },
-  triceps: { n: 'Tríceps', z: 'Brazos', p: ['tri_pared', 'fondos_dobladas', 'fondos_estiradas', 'tri_mesa', 'fondos_elevados', 'fondos_mochila'] },
+  triceps: { n: 'Tríceps', z: 'Brazos', p: ['tri_pared', 'cerrada_rod', 'tri_mesa', 'cerrada', 'esfinge'] },
   remo: { n: 'Remos', z: 'Espalda', p: ['remo_toalla', 'remo_mochila', 'remo_mesa_dobl', 'remo_mesa', 'remo_mesa_elev'] },
   dominada: { n: 'Dominadas', z: 'Espalda', need: 'barra', p: ['colgado', 'dom_asistida', 'dom_negativa', 'dom_supina', 'dom_prona', 'dom_mochila'] },
   biceps: { n: 'Bíceps', z: 'Brazos', p: ['curl_toalla', 'curl_mochila', 'curl_unamano'] },
@@ -742,6 +786,7 @@ const FAM = {
   oblicuo: { n: 'Costados', z: 'Abdomen', p: ['lateral_rod', 'bici_abd', 'giro', 'lateral', 'lateral_cadera'] },
   pierna: { n: 'Sentadillas', z: 'Piernas', p: ['sent_silla', 'sentadilla', 'zancada', 'bulgara', 'pistola'] },
   cadera: { n: 'Glúteos', z: 'Piernas', p: ['puente', 'puente_uno', 'puente_silla', 'femoral_toalla'] },
+  panto: { n: 'Pantorrillas', z: 'Piernas', p: ['talones', 'talones_uno'] },
   pbiceps: { n: 'Bíceps con peso', z: 'Brazos', need: 'mancuernas', peso: 1, p: ['curl_manc', 'curl_martillo', 'curl_conc'] },
   ptriceps: { n: 'Tríceps con peso', z: 'Brazos', need: 'mancuernas', peso: 1, p: ['patada_manc', 'rompe_suelo', 'tri_nuca'] },
   phombro: { n: 'Hombros con peso', z: 'Hombros', need: 'mancuernas', peso: 1, p: ['lateral_manc', 'press_manc'] },
@@ -757,7 +802,7 @@ const ZONAS = ['Pecho', 'Hombros', 'Brazos', 'Espalda', 'Abdomen', 'Piernas', 'C
 const SES = {
   empuje: { n: 'Pecho, hombros y tríceps', c: 'Empuje', k: 'fuerza', b: [[['empuje', 'M'], ['abdomen', 'A']], [['hombro', 'A'], ['oblicuo', 'A']], [['triceps', 'A']]], w: ['marcha', 'circulos', 'gato', 'perro_plancha', 'flex_pared'], s: ['pecho_puerta', 'triceps_est', 'nino'] },
   tiron: { n: 'Espalda y bíceps', c: 'Tirón', k: 'fuerza', b: [[['tiron', 'M'], ['flexab', 'A']], [['biceps', 'A'], ['cadera', 'A']], [['postura', 'A']]], w: ['marcha', 'circulos', 'gato', 'bisagra', 'perro_plancha'], s: ['nino', 'pecho_puerta', 'cobra'] },
-  torso: { n: 'Torso completo', c: 'Torso', k: 'fuerza', b: [[['empuje', 'M'], ['remo', 'M']], [['phombro', 'A'], ['pbiceps', 'A']], [['flexab', 'A'], ['ptriceps', 'A']]], w: ['marcha', 'circulos', 'gato', 'perro_plancha', 'flex_pared'], s: ['pecho_puerta', 'nino', 'cobra'] },
+  torso: { n: 'Torso completo', c: 'Torso', k: 'fuerza', b: [[['empuje', 'M'], ['remo', 'M']], [['phombro', 'A'], ['pbiceps', 'A']], [['flexab', 'A'], ['ptriceps', 'A']], [['pierna', 'L'], ['panto', 'L']]], w: ['marcha', 'circulos', 'gato', 'perro_plancha', 'flex_pared'], s: ['pecho_puerta', 'nino', 'cobra'] },
   piernas: { n: 'Piernas y abdomen', c: 'Piernas', k: 'fuerza', b: [[['pierna', 'M'], ['abdomen', 'A']], [['cadera', 'A'], ['oblicuo', 'A']], [['cardio', 'A']]], w: ['marcha', 'gato', 'bisagra', 'sentadilla', 'puente'], s: ['flexor', 'cuad_pie', 'isquios'] },
   pesas: { n: 'Brazos y hombros con peso', c: 'Pesas', k: 'fuerza', b: [[['pbiceps', 'M'], ['ptriceps', 'M']], [['phombro', 'A'], ['premo', 'A']], [['ppecho', 'A'], ['flexab', 'A']]], w: ['marcha', 'circulos', 'gato', 'perro_plancha', 'flex_pared'], s: ['triceps_est', 'pecho_puerta', 'nino'] },
   abs: { n: 'Abdomen rápido', c: 'Abdomen', k: 'fuerza', corta: 1, b: [[['flexab', 'A'], ['oblicuo', 'A']], [['abdomen', 'A']]], w: ['marcha', 'gato', 'puente'], s: ['cobra', 'nino'] },
@@ -773,11 +818,13 @@ const SES = {
 const SEMANAS = {
   4: ['empuje', 'bici_suave', 'tiron', 'descanso', 'torso', 'descanso', 'descanso'],
   5: ['empuje', 'bici_suave', 'tiron', 'trote', 'torso', 'descanso', 'descanso'],
-  6: ['empuje', 'bici_suave', 'tiron', 'trote', 'torso', 'bici_fuerte', 'movilidad'],
+  6: ['empuje', 'bici_fuerte', 'tiron', 'trote', 'torso', 'trote', 'movilidad'],
 };
 // lo que va antes y después de la sesión principal de cada día. El trote queda con un día libre entremedio
-const ANTES = { 4: [null, 'trote', null, null, null, null, null], 5: [null, 'cal', null, null, null, null, null], 6: [null, 'cal', null, null, null, 'cal', null] };
-const LUEGO = { 4: [null, null, null, null, null, null, null], 5: [null, null, null, 'abs', null, null, null], 6: [null, null, null, 'abs', null, null, null] };
+const ANTES = { 4: [null, 'trote', null, null, null, null, null], 5: [null, 'cal', null, null, null, null, null], 6: [null, 'cal', null, null, null, null, null] };
+const LUEGO = { 4: [null, null, null, null, null, null, null], 5: [null, null, null, 'abs', null, null, null], 6: [null, null, null, 'abs', null, 'bici_suave', null] };
+// la semana de 6 días que traía la versión con un solo día de trote
+const SEMANA_V3 = { semana: ['empuje', 'bici_suave', 'tiron', 'trote', 'torso', 'bici_fuerte', 'movilidad'], antes: [null, 'cal', null, null, null, 'cal', null], luego: [null, null, null, 'abs', null, null, null] };
 // las semanas que traía la versión sin trote
 const SEMANAS_V2 = { 4: ['empuje', 'bici_suave', 'tiron', 'descanso', 'torso', 'descanso', 'descanso'], 5: ['empuje', 'bici_fuerte', 'tiron', 'bici_suave', 'torso', 'descanso', 'descanso'], 6: ['empuje', 'bici_suave', 'tiron', 'bici_fuerte', 'torso', 'piernas', 'movilidad'] };
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -798,6 +845,7 @@ const BICI = {
   cambios: { n: 'Cambios de ritmo', d: 'Un tramo fuerte, uno suave, y otra vez. Mejora el corazón en poco tiempo.', f: w => { const n = [5, 6, 7, 4, 7, 8, 9, 5, 8, 9, 10, 6][w], e = Math.floor(w / 4), on = [60, 60, 90][e], of = [120, 90, 90][e], o = [[3, 300], [5, 180]]; for (let i = 0; i < n; i++) { o.push([8, on]); if (i < n - 1) o.push([3, of]); } o.push([2, 300]); return o; } },
   cuestas: { n: 'Cuestas', d: 'Tramos de 3 minutos con más resistencia o en subida, pedaleando lento y pesado. Es lo que más fortalece las piernas en la bici.', f: w => { const n = [3, 3, 4, 2, 4, 4, 5, 3, 5, 5, 6, 3][w], o = [[3, 300], [5, 180]]; for (let i = 0; i < n; i++) { o.push([7, 180]); if (i < n - 1) o.push([3, 120]); } o.push([2, 300]); return o; } },
   express: { n: 'Express de 15 minutos', d: 'Ocho piques de 20 segundos. Para los días sin tiempo.', f: () => { const o = [[3, 240]]; for (let i = 0; i < 8; i++) { o.push([9, 20]); if (i < 7) o.push([3, 40]); } o.push([2, 220]); return o; } },
+  paseo: { n: 'Paseo de a dos', duo: 1, d: 'Paseo suave por ciclovía o parque, al ritmo del niño. Él va adelante, donde lo veas, y tú atrás.', f: () => [[2, 180], [3, 1080], [2, 240]] },
   larga: { n: 'Bici larga', d: 'Más tiempo a ritmo cómodo. Ideal para el fin de semana.', f: w => [[3, 300], [4, [40, 45, 50, 35, 50, 60, 65, 45, 65, 75, 80, 50][w] * 60 - 600], [2, 300]] },
 };
 // Trote: de caminar y trotar por ratos a 30 minutos seguidos. Adaptado de Couch to 5K (NHS), con 5 minutos de caminata antes y después.
@@ -846,7 +894,7 @@ const INICIO = {
   dom: { dominada: [0, 2, 3, 4] },
 };
 const MOLESTIA = {
-  hombro: { n: 'Hombro', baja: ['empuje', 'hombro', 'triceps', 'dominada', 'phombro'], tip: 'En flexiones y fondos baja solo hasta donde no moleste.' },
+  hombro: { n: 'Hombro', baja: ['empuje', 'hombro', 'triceps', 'dominada', 'phombro'], tip: 'En flexiones baja solo hasta donde no moleste.' },
   muneca: { n: 'Muñeca', baja: ['empuje', 'hombro'], tip: 'Apoya los puños cerrados o usa un borde alto en vez del suelo.' },
   rodilla: { n: 'Rodilla', baja: ['pierna', 'cardio'], tip: 'Baja menos en las sentadillas y evita los saltos. En la bici, sube un poco el sillín. Trota sobre tierra y no subas de nivel mientras moleste.' },
   espalda: { n: 'Espalda baja', baja: ['abdomen', 'flexab', 'cadera', 'remo'], tip: 'Prioriza el bicho muerto y la plancha corta. Nada de redondear la espalda.' },
@@ -856,14 +904,52 @@ const GUIA = [
   { t: 'Cómo avanza el plan', p: ['Son 12 semanas en tres etapas: Base, Volumen y Fuerza. La cuarta semana de cada etapa es más liviana, para recuperar y repetir el test.', 'Cada ejercicio es un peldaño de una escalera. Cuando llegas al máximo de repeticiones en todas las series, la app te propone subir al siguiente.', 'Si una semana entrenas fuerza menos de dos veces, el plan la repite en vez de saltarla. No se pierde nada.', 'Al terminar las 12 semanas empieza otro ciclo, con los ejercicios más difíciles que hayas alcanzado.'] },
   { t: 'Cuánto esforzarse', p: ['Termina cada serie sintiendo que podrías haber hecho una o dos repeticiones más. No hace falta llegar al agotamiento total para ganar músculo y fuerza.', 'Baja lento y sube con fuerza. Si pierdes la forma, la serie terminó aunque falten repeticiones.', 'La meta es trabajar cada zona del torso dos veces por semana, que es lo que recomienda el Colegio Americano de Medicina del Deporte, y sumar de a poco hasta unas 10 series semanales.'] },
   { t: 'Bajar grasa y marcar', prot: 1, p: ['Hacer abdominales fortalece el abdomen, pero no quema la grasa de esa zona en particular. La grasa baja en todo el cuerpo cuando gastas algo más de lo que comes.', 'Lo que funciona es la suma: fuerza para mantener y ganar músculo, bici para gastar energía y comida ordenada. Bajar cerca de medio kilo por semana es un buen ritmo.', 'Come proteína en cada comida: huevos, pollo, pescado, carne, legumbres, yogur. Una buena meta diaria es 1,6 gramos por kilo de peso.', 'Mide la cintura una vez por semana, en la mañana. Dice más que la balanza, porque puedes ganar músculo mientras pierdes grasa.'] },
-  { t: 'El trote', p: ['Se trota a ritmo de conversación: si no puedes decir una frase completa, baja o camina un rato. No importa la velocidad.', 'Parte alternando caminata y trote, y sube de nivel cuando completas dos sesiones del mismo sin quedar agotado. Está adaptado de Couch to 5K, el programa del servicio de salud británico, que llega a 30 minutos seguidos.', 'Deja al menos un día entre trote y trote. Las piernas y los tendones se demoran más que los pulmones en acostumbrarse, y ahí aparecen las molestias.', 'Antes de la bici, 8 minutos de caminata y trote suave bastan para entrar en calor. Si vas a hacer fuerza, que sea igual de suave.', 'En la plaza cambia de sentido de un día para otro, así no cargas siempre la misma pierna. Prefiere tierra o maicillo antes que cemento, y zapatillas de trote.'] },
-  { t: 'La bici y las piernas', p: ['La bici ya trabaja los muslos y la resistencia, por eso, junto con el trote, el plan pone casi toda la fuerza de la cintura para arriba.', 'Lo que la bici trabaja poco son los glúteos y la parte de atrás del muslo. Para eso hay un puente de glúteos en la semana. Si quieres más, cambia un día por Piernas y abdomen.', 'La bici no te quita músculo del torso. Si haces las dos cosas el mismo día, parte por la fuerza.'] },
+  { t: 'El trote', p: ['Se trota a ritmo de conversación: si no puedes decir una frase completa, baja o camina un rato. No importa la velocidad.', 'Parte alternando caminata y trote, y sube de nivel cuando completas dos sesiones del mismo sin quedar agotado. Está adaptado de Couch to 5K, el programa del servicio de salud británico, que llega a 30 minutos seguidos.', 'En la semana de 6 días hay dos sesiones de trote completas y un trote suave antes de la bici. Deja al menos un día entre trote y trote. Las piernas y los tendones se demoran más que los pulmones en acostumbrarse, y ahí aparecen las molestias.', 'Antes de la bici, 8 minutos de caminata y trote suave bastan para entrar en calor. Si vas a hacer fuerza, que sea igual de suave.', 'En la plaza cambia de sentido de un día para otro, así no cargas siempre la misma pierna. Prefiere tierra o maicillo antes que cemento, y zapatillas de trote.'] },
+  { t: 'La bici y las piernas', p: ['La bici ya trabaja los muslos y la resistencia, por eso el plan pone casi toda la fuerza de la cintura para arriba.', 'Lo que la bici trabaja poco son los glúteos y la parte de atrás del muslo. Para eso hay un puente de glúteos en la semana, y el día de torso cierra con sentadillas y elevación de talones, que además preparan las piernas para trotar. Así las piernas también trabajan dos veces por semana. Si quieres más, cambia un día por Piernas y abdomen.', 'La bici no te quita músculo del torso. Si haces las dos cosas el mismo día, parte por la fuerza.'] },
   { t: 'GPS, mapa y tus datos', p: ['La salida o el trote se registran mientras la pantalla de la app está abierta. Los navegadores cortan el GPS cuando se bloquea el teléfono o pasas a otra app. Al volver, ese tramo se une en línea recta.', 'La app mantiene la pantalla encendida sola. Para gastar menos batería usa el botón de la luna: fondo negro con números grandes, protegido de toques.', 'Tus recorridos, medidas y entrenamientos se guardan solo en este dispositivo. Para dibujar el mapa, buscar rutas, ciclovías y clima, la app consulta servicios públicos (OpenFreeMap, OpenStreetMap, BRouter, Photon y Open-Meteo), que reciben la zona o los puntos que consultas.', 'Las rutas sugeridas salen de mapas hechos por voluntarios. Respeta las señales y decide tú si una calle es segura.', 'Los kilómetros tienen un error normal de 1 a 3 por ciento, mayor entre edificios altos o bajo árboles. La subida y las calorías son aproximadas.'] },
   { t: 'Dolor normal y dolor malo', p: ['Es normal que el músculo quede sensible uno o dos días, sobre todo las primeras semanas. Moverse suave ayuda.', 'No es normal un dolor punzante, en una articulación, o que empeora mientras te mueves. En ese caso para el ejercicio y baja un peldaño. Si sigue más de una semana, consulta.', 'Detente y pide ayuda médica si sientes dolor en el pecho, mareo fuerte o falta de aire que no se pasa.', 'Si tienes un problema del corazón, presión alta sin controlar, una lesión reciente o llevas años sin moverte, habla con tu médico antes de empezar.'] },
   { t: 'Preparar la casa', p: ['Silla: que no tenga ruedas ni se pliegue, y siempre con el respaldo contra la pared.', 'Mesa: pesada y de cuatro patas. Antes del remo, tira hacia abajo del borde para comprobar que no se vuelca.', 'Mochila: cárgala con botellas de agua. Un litro pesa un kilo, así puedes subir de a poco.', 'Mancuernas: si no tienes, sirven botellas o bidones con agua. Una botella de litro y medio llena pesa un kilo y medio, y con arena casi el doble.', 'Una barra de puerta es la mejor compra si quieres espalda y brazos fuertes. Cuando la tengas, actívala en Ajustes y aparecen las dominadas.'] },
+  { t: 'Por qué estos ejercicios', p: ['Cada zona del torso se trabaja dos veces por semana y las series suben de a poco hacia unas 10 por zona, que es lo que propone el Colegio Americano de Medicina del Deporte (2026) para ganar músculo. La misma guía confirma que el peso del cuerpo en casa funciona.', 'No hay fondos en silla. Un estudio de 2022 midió que llevan el hombro más allá de su rango y recomienda dejarlos. En su lugar están las flexiones cerradas, la extensión en mesa y la esfinge.', 'La espalda tiene su propio día y se repite en el de torso, para que no quede atrás del pecho.'] },
+  { t: 'Entrenar con un niño de 8 años', p: ['Mientras tú haces cada serie, él hace su versión: el mismo movimiento con el peso de su cuerpo y pocas repeticiones. Los pediatras de Estados Unidos (AAP) recomiendan 2 o 3 series de 8 a 15 repeticiones, dos o tres días por semana. En la cuarta serie descansa y te cuenta las tuyas.', 'Primero la técnica y después el número. Nada de mochila cargada, barra sin ayuda ni competir por quién aguanta más. Si algo duele, se para.', 'Trote: hasta los 8 años el tope sugerido es de 2,4 kilómetros por vez y tres veces por semana (Nationwide Children’s Hospital). Por eso, de a dos, el trote va por tramos cortos y con juegos.', 'Agua antes de partir y cada 20 minutos. En verano, temprano o al atardecer.', 'En bici, casco para los dos y por ciclovía o parque.', 'Si tiene un problema del corazón, presión alta, epilepsia u otra enfermedad en control, pregunta antes a su pediatra.'] },
   { t: 'Descansar también entrena', p: ['El músculo crece mientras descansas. Duerme entre 7 y 9 horas.', 'Si un día estás muy cansado, haz la versión corta o cambia por movilidad. Lo importante es no cortar la semana.', 'Toma agua antes, durante y después, en especial los días de bici.'] },
 ];
-if (typeof module !== 'undefined') module.exports = { EX, FAM, EXTRA, SES, PLAN, BICI, SEMANAS, TROTE, calTrote, planTrote };
+// ---------- lo que hace un niño de 8 años mientras tanto: mismo patrón de movimiento, con el peso de su cuerpo
+// r: de menos a más; lado 1 = un lado y después el otro, 2 = alternando
+const KID = {
+  rodillas: { n: 'Flexión con rodillas', fig: 'flex_rodillas', r: [5, 10], d: 'Rodillas en el suelo y cuerpo recto. Baja despacio y empuja.' },
+  pared: { n: 'Flexión en la pared', fig: 'flex_pared', r: [8, 15], d: 'Manos en la pared. Acerca el pecho y empuja.' },
+  oso: { n: 'Caminata de oso', fig: 'n_oso', t: 'seg', r: [12, 20], d: 'Manos y pies en el suelo. Cuatro pasos adelante y cuatro atrás.' },
+  cangrejo: { n: 'Caminata de cangrejo', fig: 'n_cangrejo', t: 'seg', r: [10, 20], d: 'Ombligo al techo, manos y pies en el suelo. Camina sin dejar caer la cadera.' },
+  toalla: { n: 'Remo sentado con toalla', fig: 'n_remo', r: [8, 12], d: 'Pasa una toalla por detrás de los pies y tira llevando los codos atrás.' },
+  superman: { n: 'Volar como Superman', fig: 'superman', t: 'seg', r: [8, 15], d: 'Boca abajo, levanta un poco brazos y piernas.' },
+  botellas: { n: 'Subir dos botellas', fig: 'curl_manc', r: [8, 12], d: 'Una botella de medio litro en cada mano. Dobla solo los codos.' },
+  cielo: { n: 'Botellas al cielo', fig: 'press_manc', r: [8, 12], d: 'Botellas de medio litro desde los hombros hasta arriba, sin echarse atrás.' },
+  estatua: { n: 'Plancha de estatua', fig: 'plancha_rodillas', t: 'seg', r: [10, 20], d: 'Antebrazos y rodillas en el suelo. Quieto como estatua y respirando.' },
+  bicho: { n: 'Bicho patas arriba', fig: 'bicho', lado: 2, r: [5, 8], d: 'De espalda, estira un brazo y la pierna contraria. Cambia.' },
+  crunch: { n: 'Abdominal corto', fig: 'crunch', r: [8, 12], d: 'Despega solo los hombros, sin tirar del cuello.' },
+  pelota: { n: 'Pelota de lado a lado', fig: 'giro', lado: 2, r: [6, 10], d: 'Sentado, pasa una pelota de un lado al otro de la cadera.' },
+  lado: { n: 'Plancha de lado', fig: 'lateral_rod', t: 'seg', lado: 1, r: [8, 15], d: 'Codo y rodillas en el suelo. Sube la cadera.' },
+  sentadilla: { n: 'Sentadilla', fig: 'sentadilla', r: [8, 12], d: 'Como sentarse en una silla invisible, con los talones en el suelo.' },
+  gigante: { n: 'Paso de gigante atrás', fig: 'zancada', lado: 1, r: [4, 8], d: 'Un paso largo hacia atrás y vuelve.' },
+  rana: { n: 'Salto de rana', fig: 'n_rana', r: [4, 8], d: 'Agachado, salta hacia arriba y cae suave, sin ruido.' },
+  puente: { n: 'Puente para que pase un auto', fig: 'puente', r: [8, 12], d: 'De espalda, sube la cadera, aguanta un segundo y baja.' },
+  puntas: { n: 'Puntas de pie', fig: 'talones', r: [10, 15], d: 'Manos en la pared. Sube como para mirar por una ventana alta.' },
+  flamenco: { n: 'Equilibrio de flamenco', fig: 'n_flamenco', t: 'seg', lado: 1, r: [10, 15], d: 'En un pie y con los brazos abiertos. ¿Aguanta sin moverse?' },
+  tijera: { n: 'Saltos de tijera', fig: 'jacks', t: 'seg', r: [15, 25], d: 'Abre y cierra piernas y brazos, cayendo suave.' },
+  escalador: { n: 'Escalador lento', fig: 'escalador', t: 'seg', r: [12, 20], d: 'Manos en el suelo, una rodilla al pecho y después la otra.' },
+};
+// para cada familia de ejercicios del adulto, los equivalentes en orden de preferencia
+const KF = {
+  empuje: ['rodillas', 'pared', 'oso'], ppecho: ['rodillas', 'pared', 'oso'], hombro: ['oso', 'cielo'], phombro: ['cielo', 'oso'], triceps: ['cangrejo', 'pared'], ptriceps: ['cangrejo', 'pared'],
+  remo: ['toalla', 'superman'], dominada: ['toalla', 'superman'], premo: ['toalla', 'superman'], postura: ['superman', 'flamenco'], biceps: ['botellas', 'toalla'], pbiceps: ['botellas', 'toalla'],
+  abdomen: ['estatua', 'bicho'], flexab: ['crunch', 'bicho'], oblicuo: ['pelota', 'lado'], pierna: ['sentadilla', 'gigante', 'rana'], cadera: ['puente', 'flamenco'], panto: ['puntas', 'flamenco'], cardio: ['tijera', 'escalador', 'rana'],
+};
+// trote de a dos: minutos trotando por tramo, minutos caminando y cuántos tramos. Con caminata y todo queda bajo 2,4 km
+const TROTE_DUO = [[1, 1.5, 6], [1.5, 1.5, 6], [2, 1.5, 5], [3, 1.5, 4]];
+const JUEGOS = ['Trota conversando', 'Trota en zigzag', 'Trota y toca cada árbol', 'Pasos laterales, frente a frente', 'Trota con talones atrás', 'Él elige el camino'];
+// circuito para acompañar la bici estática: un minuto de ejercicio y uno de descanso
+const CIRCUITO = ['tijera', 'flamenco', 'oso', 'puntas', 'rana', 'estatua'];
+if (typeof module !== 'undefined') module.exports = { EX, FAM, KID, KF, EXTRA, SES, PLAN, BICI, SEMANAS, TROTE, calTrote, planTrote };
 
 </script>
 <script>
@@ -1132,13 +1218,13 @@ const App = (() => {
   const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
 
   // ---------- estado
-  const NUEVO = () => ({ v: 1, nombre: 'Rodrigo', listo: false, eq: { silla: 1, mochila: 1, mesa: 1, mancuernas: 1, barra: 0 }, bici: 'fija', dias: 6, semana: SEMANAS[6].slice(), dur: 'normal', mol: [], resp: {}, pasos: {}, base: { lunes: lunesDe(hoy()), sem: 0 }, logs: [], kg: {}, med: [], tests: [], cfg: { sonido: 1, voz: 0 }, curso: null, cambio: {}, antes: ANTES[6].slice(), luego: LUEGO[6].slice(), extra: {}, trote: { n: 0, h: 0 }, plaza: null, inicio: null, cero: 1 });
+  const NUEVO = () => ({ v: 1, nombre: 'Rodrigo', listo: false, eq: { silla: 1, mochila: 1, mesa: 1, mancuernas: 1, barra: 0 }, bici: 'fija', dias: 6, semana: SEMANAS[6].slice(), dur: 'normal', mol: [], resp: {}, pasos: {}, base: { lunes: lunesDe(hoy()), sem: 0 }, logs: [], kg: {}, med: [], tests: [], cfg: { sonido: 1, voz: 0 }, curso: null, cambio: {}, antes: ANTES[6].slice(), luego: LUEGO[6].slice(), extra: {}, trote: { n: 0, h: 0 }, plaza: null, inicio: null, cero: 1, sv: 4, duo: {} });
   let S;
   const cargar = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) { const s = ponAlDia(Object.assign(NUEVO(), r), r); return r.cero || !r.listo || localStorage.getItem('gim-salida') ? s : desdeCero(s) || s; } } catch (_) {} return NUEVO(); };
   // partir de cero: plan, avance y medidas vuelven al inicio; lo de casa, la plaza y las respuestas quedan marcadas, y lo anterior se guarda aparte
   const KV = 'calistenia-antes', leerAntes = () => { try { return JSON.parse(localStorage.getItem(KV)); } catch (_) { return null; } };
   function desdeCero(s) {
-    const n = NUEVO(); ['nombre', 'eq', 'bici', 'dias', 'semana', 'antes', 'luego', 'mol', 'resp', 'cfg', 'plaza', 'gps', 'aire', 'rutas'].forEach(k => { if (s[k] !== undefined) n[k] = s[k]; });
+    const n = NUEVO(); ['nombre', 'eq', 'bici', 'dias', 'semana', 'antes', 'luego', 'mol', 'resp', 'cfg', 'plaza', 'gps', 'aire', 'rutas', 'sv', 'duo'].forEach(k => { if (s[k] !== undefined) n[k] = s[k]; });
     try { localStorage.setItem(KV, JSON.stringify({ d: hoy(), s })); localStorage.setItem(KEY, JSON.stringify(n)); } catch (_) { return null; } return n;
   }
   const celular = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
@@ -1151,7 +1237,12 @@ const App = (() => {
   function ponAlDia(s, r) {
     // semanas de antes del trote: si no se habían tocado pasan a la nueva; si se cambiaron a mano se respetan y solo se suma el trote suave antes de la bici
     if (!r.antes) { const n = s.dias, igual = SEMANAS_V2[n] && SEMANAS_V2[n].every((x, i) => x === s.semana[i]); if (igual) { s.semana = SEMANAS[n].slice(); s.antes = ANTES[n].slice(); s.luego = LUEGO[n].slice(); } else { s.antes = s.semana.map(x => SES[x].k === 'bici' ? 'cal' : null); s.luego = s.semana.map(() => null); } }
-    if (!s.trote || !(s.trote.n >= 0 && s.trote.n < TROTE.length)) s.trote = { n: 0, h: 0 }; if (s.eq.mancuernas == null) s.eq.mancuernas = 1; s.logs.forEach(l => { if (l.k === 'bici' && !l.bt) l.bt = 'suave'; }); return s; }
+    if (!s.trote || !(s.trote.n >= 0 && s.trote.n < TROTE.length)) s.trote = { n: 0, h: 0 }; if (s.eq.mancuernas == null) s.eq.mancuernas = 1; s.logs.forEach(l => { if (l.k === 'bici' && !l.bt) l.bt = 'suave'; });
+    // la semana de 6 días sumó un segundo día de trote: cambia solo si no se había tocado
+    if (!r.sv) { const v = SEMANA_V3, ig = (a, b) => (a || []).length === 7 && b.every((x, i) => x === (a[i] || null)); if (s.dias === 6 && ig(s.semana, v.semana) && ig(s.antes, v.antes) && ig(s.luego, v.luego)) { s.semana = SEMANAS[6].slice(); s.antes = ANTES[6].slice(); s.luego = LUEGO[6].slice(); } s.sv = 4; }
+    // los fondos en silla salieron del plan
+    const nv = { fondos_dobladas: 'cerrada_rod', fondos_estiradas: 'tri_mesa', fondos_elevados: 'cerrada', fondos_mochila: 'cerrada' }; if (nv[s.pasos.triceps]) s.pasos.triceps = nv[s.pasos.triceps]; (s.evals || []).forEach(e => { if (e.aj && nv[e.aj.triceps]) e.aj.triceps = nv[e.aj.triceps]; });
+    if (!s.duo) s.duo = {}; return s; }
   let avisoGuardar = false;
   const guardar = () => { verInicio(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { if (!avisoGuardar) { avisoGuardar = true; toast('No se pudo guardar. Libera espacio o sal del modo privado.'); } } };
 
@@ -1193,7 +1284,7 @@ const App = (() => {
     let M = PLAN.M[sp.w], A = PLAN.A[sp.w];
     if (sp.ciclo > 1) { M = Math.max(M, 3); A = Math.max(A, 2); }
     if (dur === 'corta') { M = Math.max(2, M - 1); A = Math.max(2, A - 1); } if (dur === 'completa') { M++; A = Math.min(A + 1, 4); }
-    return bl.map(b => b.map(([f, t]) => { let fam = f === 'tiron' ? (S.eq.barra ? 'dominada' : 'remo') : f; if (alias[fam] && !S.eq.mancuernas) fam = alias[fam]; const mas = dur !== 'corta' && !sp.suave && S.foco && Coach.FOCO[S.foco].includes(fam) ? 1 : 0; return { fam, ex: paso(fam), n: Math.min(5, (t === 'M' ? M : A) + mas) }; }));
+    return bl.map(b => b.map(([f, t]) => { let fam = f === 'tiron' ? (S.eq.barra ? 'dominada' : 'remo') : f; if (alias[fam] && !S.eq.mancuernas) fam = alias[fam]; const mas = dur !== 'corta' && !sp.suave && S.foco && Coach.FOCO[S.foco].includes(fam) ? 1 : 0; return { fam, ex: paso(fam), n: t === 'L' ? 2 : Math.min(5, (t === 'M' ? M : A) + mas) }; }));
   }
   const SEG_CAL = 30;
   function secuencia(ses, sp = semanaPlan(), dur = S.dur) {
@@ -1216,8 +1307,8 @@ const App = (() => {
   }
   const durPaso = p => p.k === 'rest' ? p.seg : p.k === 'mov' ? (p.seg + 6) * (EX[p.ex].lado === 1 && !p.junto ? 2 : 1) : (EX[p.ex].t === 'seg' ? p.meta + 6 : p.meta * 3.6 * (EX[p.ex].lado === 2 ? 1.6 : 1) + 5) * (EX[p.ex].lado === 1 ? 2 : 1);
   const minutos = ses => { const X = SES[ses], seg = l => Math.round(l.reduce((a, b) => a + b[1], 0) / 60); if (X.k === 'off') return 0; if (X.k === 'trote') return seg(guiaTrote(ses)); if (X.k === 'bici') return Math.round(BICI[tipoBici(ses)].f(semanaPlan().w).reduce((a, b) => a + b[1], 0) / 60); return Math.round(secuencia(ses).reduce((a, p) => a + durPaso(p), 0) / 60); };
-  function tipoBici(ses) { return ses === 'bici_suave' ? 'suave' : ses === 'bici_larga' ? 'larga' : semanaPlan().w % 2 ? 'cuestas' : 'cambios'; }
-  const guiaTrote = ses => ses === 'cal' ? calTrote(S.trote.n) : planTrote(S.trote.n);
+  function tipoBici(ses) { return S.bici === 'calle' && Duo.on() ? 'paseo' : ses === 'bici_suave' ? 'suave' : ses === 'bici_larga' ? 'larga' : semanaPlan().w % 2 ? 'cuestas' : 'cambios'; }
+  const guiaTrote = ses => Duo.on() ? Duo.guia(ses) : ses === 'cal' ? calTrote(S.trote.n) : planTrote(S.trote.n);
   const pl = (n, u, v) => `${n} ${n === 1 ? u : v}`;
   const nombreSes = s => SES[s].k === 'bici' ? BICI[tipoBici(s)].n : SES[s].n;
 
@@ -1235,7 +1326,7 @@ const App = (() => {
   function luegoDe(f) { const m = sesDe(f), e = S.extra[f], l = e && e.l !== undefined ? e.l : S.cambio[f] ? null : S.luego[diaSem(f)]; return l && (l === m || SES[l].k === 'bici' && SES[m].k === 'bici') ? null : l; }
   function etapas(f) {
     const a = antesDe(f), m = sesDe(f), l = luegoDe(f), o = []; if (a) o.push({ id: a, ok: !!hecho(f, a) }); if (SES[m].k !== 'off' || !a && !l) o.push({ id: m, ok: cumplida(f), pr: 1 }); if (l) o.push({ id: l, ok: !!hecho(f, l) });
-    return o.map(e => ({ ...e, k: SES[e.id].k, min: minutos(e.id), n: nombreSes(e.id) }));
+    return Duo.en(f, () => o.map(e => ({ ...e, k: SES[e.id].k, min: minutos(e.id), n: nombreSes(e.id) })));
   }
   const sigue = f => etapas(f).find(e => !e.ok && e.k !== 'off');
   const junta = a => { const m = a.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x); return m.length > 1 ? `${m.slice(0, -1).join(', ')} y ${m[m.length - 1]}` : m[0]; };
@@ -1243,7 +1334,7 @@ const App = (() => {
   function tituloDia(f, falta) { const t0 = etapas(f), e = falta && t0.some(x => !x.ok) ? t0.filter(x => !x.ok) : t0; if (e[0].k === 'off') return 'Hoy se descansa'; const t = junta(e.map(x => VERBO[x.id])); return t[0].toUpperCase() + t.slice(1); }
   const enlaceDe = (id, i) => { const k = SES[id].k; return '#/' + (k === 'trote' ? `trotar/${id}/${i}` : k === 'bici' ? Salida.enlace(tipoBici(id), i) : `entrenar/${id}/${i}`); };
   const botonDe = (id, primero) => { const k = SES[id].k; return k === 'trote' ? primero ? 'Partir trotando' : 'Salir a trotar' : k === 'bici' ? S.bici === 'calle' ? 'Salir en bici' : 'Subirse a la bici' : id === 'abs' ? 'Empezar el abdomen' : k === 'fuerza' ? 'Empezar la fuerza' : 'Empezar'; };
-  function detalle(id) { const k = SES[id].k; if (id === 'cal') return S.plaza ? `${pl(Salida.metaV(guiaTrote(id)), 'vuelta', 'vueltas')} a la plaza para entrar en calor` : 'Para entrar en calor'; if (k === 'trote') return `Nivel ${S.trote.n + 1}: ${TROTE[S.trote.n].n.toLowerCase()}`; if (k === 'fuerza') return `${pl(plan(id).flat().length, 'ejercicio', 'ejercicios')} en casa`; if (k === 'bici') return { suave: 'A ritmo de conversación', cambios: 'Tramos fuertes y suaves', cuestas: 'Tramos pesados de 3 minutos', larga: 'A ritmo cómodo y parejo' }[tipoBici(id)]; if (k === 'mov') return id === 'tecnica' ? 'Técnica y tobillos, en la plaza' : 'Sin apuro, en el suelo'; return 'El músculo crece en la pausa'; }
+  function detalle(id) { const k = SES[id].k; if (id === 'cal') return S.plaza ? `${pl(Salida.metaV(guiaTrote(id)), 'vuelta', 'vueltas')} a la plaza para entrar en calor` : 'Para entrar en calor'; if (k === 'trote' && Duo.on()) return 'De a dos, con juegos y tramos cortos'; if (k === 'trote') return `Nivel ${S.trote.n + 1}: ${TROTE[S.trote.n].n.toLowerCase()}`; if (k === 'fuerza') return `${pl(plan(id).flat().length, 'ejercicio', 'ejercicios')} en casa`; if (k === 'bici') return { suave: 'A ritmo de conversación', cambios: 'Tramos fuertes y suaves', cuestas: 'Tramos pesados de 3 minutos', larga: 'A ritmo cómodo y parejo', paseo: 'Al ritmo del niño, por ciclovía o parque' }[tipoBici(id)]; if (k === 'mov') return id === 'tecnica' ? 'Técnica y tobillos, en la plaza' : 'Sin apuro, en el suelo'; return 'El músculo crece en la pausa'; }
 
   // ---------- sonido, voz y pantalla encendida
   let ac = null, lock = null;
@@ -1260,15 +1351,16 @@ const App = (() => {
   // ---------- piezas de interfaz
   const IC = {
     hoy: '<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>', semana: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"/>', ejercicios: '<path d="M3 12h18M6.500 7.500v9M17.500 7.500v9M3.800 10v4M20.200 10v4"/>', bici: '<circle cx="6" cy="16" r="3.7"/><circle cx="18" cy="16" r="3.7"/><path d="M6 16l3.6-7h6L18 16M9.6 9l3.4 7H6M15.6 9l-2.6 7M14.8 6.2h2.4M8.2 8.2h2.6"/>', avance: '<path d="M4 17.5 9.500 11l4 3.500L20 6M15 6h5v5"/>', aire: '<path d="M12 21c-4-5.500-6.500-8.300-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 12.700 16 15.500 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>', trote: '<circle cx="14.500" cy="4.500" r="1.900"/><path d="M5.500 10.500 9 7.500l4 .8-2.500 5 3.500 3-.5 4.700M10.500 13.300 8.500 17H4.500M13 8.300l2.500 3 3.500.2"/>',
+    duo: '<circle cx="8" cy="5.500" r="2.500"/><path d="M8 9.500v6M8 15.500 6 21M8 15.500 10 21M4.500 12.500 8 10.500l4 2.500"/><circle cx="17" cy="10" r="2"/><path d="M17 13v4M17 17l-1.500 4M17 17l1.500 4M17 14l-3.500-1M17 14l2.500 1.500"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>', ok: '<path d="M5 12.5 10 17.5 19.5 7"/>', mas: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>', ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>', guia: '<path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5V20"/>', atras: '<path d="M14.5 5.5 8 12l6.5 6.5"/>', ir: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>', pausa: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 5l12 7-12 7z"/>', abajo: '<path d="M5.5 9 12 15.5 18.5 9"/>', sube: '<path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/>', voz: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>', mudo: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5"/>', luna: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>', mira: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>', pin: '<path d="M12 21c-4-5.5-6.5-8.300-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 12.700 16 15.500 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>', vuelta: '<path d="M19 12a7 7 0 1 1-2.500-5.400M17 2.800v4.200h-4.200"/>', cic: '<path d="M7 21 10 3M17 21 14 3M12 5v2.500M12 11v2.500M12 17v3"/>', plato: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/>', prueba: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 2.800h5M12 2.800V6"/>', coach: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12.200h5"/>',
   };
   const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
   const fig = (id, cls = '') => `<div class="cancha ${cls} ${(D[id].vb || [0, 0, 120])[2] < 100 ? 'lo' : ''}" data-fig="${id}"></div>`;
-  const FOTO = { ancha: ['ancha', '50% 50%'], cal: ['trote', '50% 64%'], trote: ['trote', '50% 64%'], tecnica: ['tecnica', '50% 50%'], bici: ['bici', '50% 52%'], tiron: ['tiron', '50% 56%'], empuje: ['empuje', '50% 78%'], torso: ['torso', '50% 60%'], piernas: ['piernas', '50% 60%'], pesas: ['pesas', '50% 45%'], abs: ['abs', '50% 80%'], movilidad: ['movilidad', '50% 75%'], descanso: ['movilidad', '50% 75%'] };
-  const foto = id => { const [n, p] = FOTO[id] || FOTO.bici; return `<img src="foto/${n}.webp" alt="" width="900" height="1203" decoding="async" style="object-position:${p}">`; };
+  const FOTO = { ancha: ['ancha', '50% 50%'], cal: ['trote', '50% 64%'], trote: ['trote', '50% 64%'], tecnica: ['tecnica', '50% 50%'], bici: ['bici', '50% 52%'], tiron: ['tiron', '50% 56%'], empuje: ['empuje', '50% 78%'], torso: ['tiron', '50% 56%', 1], piernas: ['piernas', '50% 60%'], pesas: ['pesas', '50% 45%'], abs: ['abs', '50% 80%'], movilidad: ['movilidad', '50% 75%'], descanso: ['movilidad', '50% 75%'] };
+  const foto = id => { const [n, p, espejo] = FOTO[id] || FOTO.bici; return `<img src="foto/${n}.webp" alt="" width="900" height="1203" decoding="async" style="object-position:${p}${espejo ? ';transform:scaleX(-1)' : ''}">`; };
   const mini = id => { const d = D[id]; return `<span class="mini">${Fig.svg(d, d.still || 0)}</span>`; };
   const bicFig = () => S.bici === 'calle' ? 'bici_calle' : 'bici_fija';
-  function animar(root = document) { root.querySelectorAll('[data-fig]').forEach(el => { if (el._f) return; const o = Fig.play(el, D[el.dataset.fig]); el._f = o; el.setAttribute('role', 'img'); el.setAttribute('aria-label', EX[el.dataset.fig] ? 'Demostración: ' + EX[el.dataset.fig].n : 'Bicicleta'); el.addEventListener('click', () => { o.paused = !o.paused; }); }); }
+  function animar(root = document) { root.querySelectorAll('[data-fig]').forEach(el => { if (el._f) return; const nn = el.dataset.nino != null, o = Fig.play(el, D[el.dataset.fig], { nino: nn }); el._f = o; el.setAttribute('role', 'img'); el.setAttribute('aria-label', nn ? 'Demostración para el niño: ' + el.dataset.nino : EX[el.dataset.fig] ? 'Demostración: ' + EX[el.dataset.fig].n : 'Bicicleta'); el.addEventListener('click', () => { o.paused = !o.paused; }); }); }
   const seg = (act, ops, v) => `<div class="seg" role="group">${ops.map(([k, t]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${String(k) === String(v)}">${t}</button>`).join('')}</div>`;
   let tt; function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2800); }
   let antesFoco = null;
@@ -1277,11 +1369,11 @@ const App = (() => {
 
   // ---------- pantallas
   const V = {};
-  const TABS = [['', 'Hoy', 'hoy'], ['semana', 'Plan', 'semana'], ['aire', 'Aire libre', 'aire'], ['ejercicios', 'Fuerza', 'ejercicios'], ['avance', 'Avance', 'avance']], OTROS = [['entrenador', 'Entrenador', 'coach'], ['ajustes', 'Ajustes', 'ajustes']];
+  const TABS = [['', 'Hoy', 'hoy'], ['semana', 'Plan', 'semana'], ['aire', 'Aire libre', 'aire'], ['ejercicios', 'Ejercicios', 'ejercicios'], ['avance', 'Avance', 'avance']], OTROS = [['entrenador', 'Entrenador', 'coach'], ['ajustes', 'Ajustes', 'ajustes']];
   const marco = (tab, html, cl = '') => { const t = tab === 'bici' || tab === 'trote' ? 'aire' : tab, l = ([r, n, i], c = '') => `<a href="#/${r === 'aire' ? S.aire || 'trote' : r}" ${c ? `class="${c}"` : ''} ${t === r ? 'aria-current="page"' : ''}>${ic(i)}<span>${n}</span></a>`; return `<main id="v" class="${cl} ${tab === 'trote' ? 'k-t' : ''}" tabindex="-1">${html}</main><nav class="tabs" aria-label="Secciones"><b class="marca" aria-hidden="true">Gim</b>${TABS.map(x => l(x)).join('')}<i class="solo"></i>${OTROS.map(x => l(x, 'solo')).join('')}</nav>${Salida.cinta()}`; };
   // la semana entera como una sola línea de colores: lo hecho va lleno y lo pendiente, claro
   const riel = r => { if (r) return `<div class="riel k-${r}" aria-hidden="true"><u class="ya"></u></div>`; const E = semanaFechas().map(f => etapas(f).filter(x => x.k !== 'off')), a = E.flat(), n = a.filter(x => x.ok).length; return `<div class="riel" role="img" aria-label="Tu semana: ${n} de ${a.length} etapas hechas">${E.filter(d => d.length).map(d => `<span style="flex:${d.reduce((s, x) => s + x.min, 0)}">${d.map(x => `<u class="k-${x.k} ${x.ok ? 'ya' : ''}" style="flex:${x.min}"></u>`).join('')}</span>`).join('')}</div>`; };
-  const PC = { cal: 64, trote: 64, bici: 60, tiron: 66, empuje: 74, pesas: 56, movilidad: 68, tecnica: 62, abs: 68, ancha: 50 };
+  const PC = { cal: 64, trote: 64, bici: 60, tiron: 66, torso: 66, empuje: 74, pesas: 56, movilidad: 68, tecnica: 62, abs: 68, ancha: 50 };
   // cabecera común de todas las secciones: título, una línea, foto y riel de color
   const cab = (t, atras, extra = '', o) => o ? `<header class="cbz ${o.r ? `k-${o.r}` : ''}"><div class="ctx"><div class="cab">${atras != null ? `<a class="icb" href="#/${atras}" aria-label="Volver">${ic('atras')}</a>` : ''}<h1>${t}</h1></div>${o.sub ? `<p>${o.sub}</p>` : ''}${extra}</div><span class="ph">${o.f ? foto(o.f).replace(/object-position:[^"]+/, `object-position:${o.f === 'ancha' ? 64 : 50}% ${PC[o.f] || 60}%`) : o.g}</span>${riel(o.r)}</header>` : `<header class="cab">${atras != null ? `<a class="icb" href="#/${atras}" aria-label="Volver">${ic('atras')}</a>` : ''}<h1>${t}</h1>${extra}</header>`;
   const etapaTxt = sp => !S.inicio ? `Semana ${sp.w + 1} de 12, parte con tu primer entrenamiento` : `Semana ${sp.w + 1} de 12, etapa ${PLAN.etapas[sp.et].n}${sp.suave ? ' (liviana)' : ''}${sp.ciclo > 1 ? `, ciclo ${sp.ciclo}` : ''}`;
@@ -1292,9 +1384,9 @@ const App = (() => {
     const h = hoy(); return `<div class="tira">${semanaFechas().map((f, i) => { const e = etapas(f), ok = e.every(x => x.ok || x.k === 'off') && e[0].k !== 'off'; return `<a href="#/${f === h && sel == null ? '' : 'dia/' + i}" class="${f === h ? 'hoy' : f < h ? 'fue' : ''}" ${sel === i ? 'aria-current="page"' : ''} aria-label="${DIAS[i]}: ${e.map(x => x.n).join(', ')}${ok ? ', hecho' : ''}"><span class="bs">${barrasDia(e)}</span><span class="dl"><b><span class="lg">${f === h ? 'Hoy' : DIAS[i]}</span><span class="ct">${f === h ? 'Hoy' : DIAS[i].slice(0, 2)}</span></b>${ok ? ic('ok') : ''}</span></a>`; }).join('')}</div>`;
   }
   function listaPlan(ses) {
-    const X = SES[ses], sp = semanaPlan();
-    if (X.k === 'mov') return `<ol class="lista">${X.s.map(id => `<li><a href="#/ejercicio/${id}">${mini(id)}<span><b>${EX[id].n}</b><small>${EX[id].r[1]} s${porLado(id)}</small></span></a></li>`).join('')}</ol>`;
-    return plan(ses, sp).map((b, i) => `<div class="bloque">${b.length > 1 ? `<p class="nota">Alterna estos dos</p>` : ''}<ol class="lista">${b.map(x => { const [a, z] = rango(x.ex, sp); return `<li><a href="#/ejercicio/${x.ex}">${mini(x.ex)}<span><b>${EX[x.ex].n}</b><small>${x.n} series de ${a} a ${z}${EX[x.ex].t === 'seg' ? ' s' : ''}${porLado(x.ex)}</small></span></a></li>`; }).join('')}</ol></div>`).join('') + `<p class="nota">Incluye calentamiento de 3 minutos y estiramiento al final.</p>`;
+    const X = SES[ses], sp = semanaPlan(), dm = X.k === 'fuerza' && Duo.on() && Duo.mapa(plan(ses, sp).flat());
+    if (X.k === 'mov') return `${Duo.on() ? `<p class="nota">Los dos hacen lo mismo, cada uno hasta donde llegue cómodo.</p>` : ''}<ol class="lista">${X.s.map(id => `<li><a href="#/ejercicio/${id}">${mini(id)}<span><b>${EX[id].n}</b><small>${EX[id].r[1]} s${porLado(id)}</small></span></a></li>`).join('')}</ol>`;
+    return plan(ses, sp).map((b, i) => `<div class="bloque">${b.length > 1 ? `<p class="nota">Alterna estos dos</p>` : ''}<ol class="lista">${b.map(x => { const [a, z] = rango(x.ex, sp); return `<li><a href="#/ejercicio/${x.ex}">${mini(x.ex)}<span><b>${EX[x.ex].n}</b><small>${x.n} series de ${a} a ${z}${EX[x.ex].t === 'seg' ? ' s' : ''}${porLado(x.ex)}</small>${dm ? Duo.linea(dm[x.fam]) : ''}</span></a></li>`; }).join('')}</ol></div>`).join('') + `<p class="nota">Incluye calentamiento de 3 minutos y estiramiento al final.</p>`;
   }
   const perfil = (segs, alto = 44, t = -1) => { const tot = segs.reduce((a, b) => a + b[1], 0), mx = Math.max(5.5, ...segs.map(s => s[0])); let x = 0; return `<svg class="perfil" viewBox="0 0 300 ${alto}" preserveAspectRatio="none" aria-hidden="true">${segs.map(([e, d]) => { const w = d / tot * 300, h = Math.max(5, e / mx * alto), on = t >= 0 && t / tot * 300 >= x + w; const r = `<rect x="${x + .6}" y="${alto - h}" width="${Math.max(.6, w - 1.2)}" height="${h}" class="e${e > 6 ? 3 : e > 3 ? 2 : 1} ${on ? 'ya' : ''}"/>`; x += w; return r; }).join('')}${t >= 0 ? `<rect x="${Math.min(298, t / tot * 300)}" y="0" width="2" height="${alto}" class="aguja"/>` : ''}</svg>`; };
 
@@ -1313,17 +1405,17 @@ const App = (() => {
     const cta = curso ? `<a class="btn gr k-${SES[curso.ses].k}" href="#/entrenar/${curso.ses}/${curso.dia}">Seguir donde quedaste</a>` : s ? `<a class="btn gr k-${s.k}" href="${enlaceDe(s.id, i)}">${botonDe(s.id, s.id === e[0].id)}</a>` : libre ? `<a class="btn gr k-mov" href="#/entrenar/movilidad/${i}">Soltar el cuerpo ${minutos('movilidad')} min</a>` : '';
     return marco('', `<section class="hoyc"><header class="hh"><div><p>${fechaLarga(f)}<span class="lg">. ${etapaTxt(sp)}</span></p><h1>${s || libre ? (e.some(x => x.ok) && s ? 'Ahora ' + tituloDia(f, 1).toLowerCase() : tituloDia(f)) : 'Cumpliste todo lo de hoy'}</h1></div><a class="icb mo" href="#/entrenador" aria-label="Tu entrenador">${ic('coach')}</a><a class="icb mo" href="#/ajustes" aria-label="Ajustes">${ic('ajustes')}</a>${cta ? `<div class="cta-d">${cta}</div>` : ''}</header>
     ${via(f)}
-    <div class="tras">${!hay && !(S.logs.some(l => l.d === f && l.k === 'trote')) ? `<button class="lk" data-a="sumaTrote" data-v="${f}">${ic('mas')}Sumar trote suave, ${minutos('cal')} min</button>` : ''}<button class="lk" data-a="cambiarDia" data-v="${i}">${ic('vuelta')}Cambiar lo de hoy</button></div></section>
+    <div class="tras">${!hay && !(S.logs.some(l => l.d === f && l.k === 'trote')) ? `<button class="lk" data-a="sumaTrote" data-v="${f}">${ic('mas')}Sumar trote suave, ${minutos('cal')} min</button>` : ''}<button class="lk" data-a="cambiarDia" data-v="${i}">${ic('vuelta')}Cambiar lo de hoy</button></div>${Duo.quien()}</section>
     ${cta ? `<div class="cta">${cta}</div>` : ''}
     ${tira()}
     <div class="cols"><div>${S.inicio ? '' : `<section class="rev"><h3>Tu plan está en cero</h3><p>La semana 1 parte el día en que hagas tu primer entrenamiento. Antes de eso no se cuenta ningún día.</p></section>`}${Coach.enHoy()}${pend.length ? `<p class="pend">Te falta de esta semana: ${pend.map(d => `<a href="#/dia/${diaSem(d)}">${nombreSes(sesDe(d)).toLowerCase()}</a>`).join(', ')}.</p>` : ''}</div>
     <div>${fz ? `<section><div class="fila"><h2>${fz.n}</h2>${durSeg()}</div>${listaPlan(fz.id)}</section>` : libre ? `<h2>Si quieres moverte</h2><nav class="ops">${[['cal', 'trote'], ['bici_suave', 'bici']].map(([id, k]) => `<a class="k-${k}" href="${enlaceDe(id, i)}">${ic(k)}<span><b>${nombreSes(id)}</b><small>${minutos(id)} minutos, a ritmo de conversación</small></span>${ic('ir')}</a>`).join('')}</nav>` : s ? `<h2>${s.n}</h2>${contenido(s.id)}` : ''}</div></div>`, 'p-hoy');
   };
   // lo que trae cada sesión por dentro
-  const tramosDe = (s, N) => { const j = []; s.forEach(x => { const u = j.find(y => y[0] === x[0] && y[1] === x[1]); u ? u[2]++ : j.push([x[0], x[1], 1]); }); return `<ul class="tramos">${j.map(([e, d, n]) => `<li><i class="e${e > 6 ? 3 : e > 3 ? 2 : 1}"></i><b>${n > 1 ? n + ' veces ' : ''}${d < 60 ? d + ' s' : mmss(d) + ' min'}</b><span>${N === RIT ? N[e] : `${N[e]}, esfuerzo ${e} de 10`}</span></li>`).join('')}</ul>`; };
-  const detTrote = id => { const s = guiaTrote(id); return `<div class="perf k-trote">${perfil(s, 60)}</div>${tramosDe(s, RIT)}<p class="nota">A un ritmo en que puedas conversar. La voz te avisa cuándo trotar y cuándo caminar${S.plaza ? ', y cada vuelta a la plaza' : ''}.</p>`; };
+  const tramosDe = (s, N) => { const j = []; s.forEach(x => { const u = j.find(y => y[0] === x[0] && y[1] === x[1] && y[3] === x[2]); u ? u[2]++ : j.push([x[0], x[1], 1, x[2]]); }); return `<ul class="tramos">${j.map(([e, d, n, tx]) => `<li><i class="e${e > 6 ? 3 : e > 3 ? 2 : 1}"></i><b>${n > 1 ? n + ' veces ' : ''}${d < 60 ? d + ' s' : mmss(d) + ' min'}</b><span>${tx || N === RIT ? tx || N[e] : `${N[e]}, esfuerzo ${e} de 10`}</span></li>`).join('')}</ul>`; };
+  const detTrote = id => { const s = guiaTrote(id); return `<div class="perf k-trote">${perfil(s, 60)}</div>${tramosDe(s, RIT)}<p class="nota">A un ritmo en que puedas conversar. La voz te avisa cuándo trotar y cuándo caminar${S.plaza ? ', y cada vuelta a la plaza' : ''}.</p>${Duo.on() ? Duo.notaTrote() : ''}`; };
   const contenido = id => { const k = SES[id].k; return k === 'trote' ? detTrote(id) : k === 'bici' ? detBici(tipoBici(id)) : k === 'off' ? '' : listaPlan(id); };
-  const detBici = t => { const s = BICI[t].f(semanaPlan().w); return `<p class="intro">${BICI[t].d}</p><div class="perf k-bici">${perfil(s, 60)}</div>${tramosDe(s, ESF)}`; };
+  const detBici = t => { const s = BICI[t].f(semanaPlan().w); return `<p class="intro">${BICI[t].d}</p><div class="perf k-bici">${perfil(s, 60)}</div>${tramosDe(s, ESF)}${Duo.on() ? Duo.notaBici() : ''}`; };
   V.sesion = (id, i) => {
     if (!SES[id] || SES[id].k === 'off') { location.hash = '#/'; return ''; } i = i != null && DIAS[+i] ? +i : diaSem(hoy()); const X = SES[id], f = semanaFechas()[i], l = hecho(f, id);
     return marco(X.k === 'trote' || X.k === 'bici' ? 'aire' : f === hoy() ? '' : 'semana', `<header class="fh k-${X.k}">${foto(X.k === 'bici' ? 'bici' : id)}<a class="icb bl" href="#/${f === hoy() ? '' : 'dia/' + i}" aria-label="Volver">${ic('atras')}</a></header><div class="fb k-${X.k}"><h1>${nombreSes(id)}</h1><p class="intro">${minutos(id)} minutos. ${detalle(id)}.${l ? ` Ya la hiciste, en ${pl(l.min, 'minuto', 'minutos')}.` : ''}</p>${X.k === 'fuerza' ? `<div class="fila"><h2>Ejercicios</h2>${durSeg()}</div>` : ''}${contenido(id)}<div class="cta fijo"><a class="btn gr k-${X.k}" href="${enlaceDe(id, i)}">${l ? 'Hacerla otra vez' : botonDe(id)}</a></div>${otraBici(id, i)}</div>`, 'p-ses');
@@ -1341,8 +1433,14 @@ const App = (() => {
   let zona = 'Pecho';
   V.ejercicios = () => {
     const fs = familias().filter(f => FAM[f].z === zona);
-    return marco('ejercicios', cab('Fuerza en casa', null, '', { f: 'empuje', r: 'fuerza', sub: 'Pecho, espalda, brazos y abdomen, de menos a más.' }) + `<nav class="tiras" aria-label="Sesiones">${['empuje', 'tiron', 'torso', 'piernas', 'pesas', 'abs'].map(id => `<a href="#/sesion/${id}/${diaSem(hoy())}"><span class="ph">${foto(id)}</span><b>${SES[id].n}</b><small>${minutos(id)} min</small></a>`).join('')}</nav><h2>Tus escaleras</h2><p class="intro">Cada lista es una escalera, de menos a más, y tu peldaño está marcado. En los ejercicios con peso se avanza sumando kilos.</p><div class="chips" role="group" aria-label="Zona">${[...ZONAS, 'Movilidad'].map(z => `<button data-a="zona" data-v="${z}" aria-pressed="${z === zona}">${z}</button>`).join('')}</div>
-    <div class="escs">${zona === 'Movilidad' ? `<section class="esc"><h2>${EXTRA.n}</h2><ol class="lista">${EXTRA.p.map(id => `<li><a href="#/ejercicio/${id}">${mini(id)}<span><b>${EX[id].n}</b><small>${EX[id].r[1]} s${porLado(id)}</small></span></a></li>`).join('')}</ol></section>` : fs.map(f => { const p = paso(f), ip = FAM[f].p.indexOf(p); return `<section class="esc"><h2>${FAM[f].n}</h2><ol class="pelds">${FAM[f].p.map((id, i) => `<li class="${id === p ? 'act' : i < ip ? 'ya' : ''} ${tiene(id) ? '' : 'sin'}" ${id === p ? 'aria-current="true"' : ''}><a href="#/ejercicio/${id}"><i>${i + 1}</i>${mini(id)}<span><b>${EX[id].n}</b><small>${!tiene(id) ? 'Necesita ' + EX[id].need.filter(k => !S.eq[k]).map(k => NEED[k].toLowerCase()).join(' y ') : id === p ? 'Estás aquí' : `${EX[id].r[0]} a ${EX[id].r[1]}${EX[id].t === 'seg' ? ' s' : ' reps'}${porLado(id)}`}</small></span></a></li>`).join('')}</ol></section>`; }).join('')}
+    const i = diaSem(hoy()), fila = (id, n, d, h) => `<li><a href="#/${h || `sesion/${id}/${i}`}"><span><b>${n}</b><small>${d}</small></span>${ic('ir')}</a></li>`, disc = (k, f, t, d, filas) => `<section class="disc k-${k}"><span class="ph">${foto(f)}</span><div><h2>${t}</h2><p>${d}</p><ul>${filas}</ul></div></section>`, bi = t => Math.round(BICI[t].f(semanaPlan().w).reduce((a, b) => a + b[1], 0) / 60), eb = (t, d) => fila('', BICI[t].n, `${bi(t)} min. ${d}`, Salida.enlace(t, i));
+    return marco('ejercicios', cab('Ejercicios', null, '', { f: 'empuje', sub: 'Trote, bici, fuerza en casa y movilidad. Elige uno y empieza.' }) + `<div class="discs">
+    ${disc('trote', 'trote', 'Trote', 'En la plaza, a ritmo de conversación.', fila('trote', 'Sesión de trote', `${minutos('trote')} min. ${detalle('trote')}`) + fila('cal', 'Trote suave', `${minutos('cal')} min, para entrar en calor`) + fila('tecnica', 'Técnica de trote', `${minutos('tecnica')} min, sin salir lejos`) + fila('', 'Trote libre', 'Con GPS, sin plan', `trotar/libre/${i}`))}
+    ${disc('bici', 'bici', 'Bici', S.bici === 'calle' ? 'En la calle, con GPS y mapa.' : 'En casa, con avisos de ritmo.', eb('suave', 'A ritmo de conversación') + eb('cambios', 'Tramos fuertes y suaves') + eb('cuestas', 'Pesado, para las piernas') + (S.bici === 'calle' ? eb('paseo', 'Con un niño, por ciclovía') : eb('larga', 'A ritmo cómodo y parejo')))}</div>
+    <h2>Fuerza en casa</h2><nav class="tiras" aria-label="Sesiones de fuerza">${['empuje', 'tiron', 'torso', 'piernas', 'pesas', 'abs'].map(id => `<a href="#/sesion/${id}/${i}"><span class="ph">${foto(id)}</span><b>${SES[id].n}</b><small>${minutos(id)} min</small></a>`).join('')}</nav>
+    <nav class="ops"><a class="k-mov" href="#/sesion/movilidad/${i}">${ic('vuelta')}<span><b>${SES.movilidad.n}</b><small>${minutos('movilidad')} min, sin apuro</small></span>${ic('ir')}</a><a href="#/duo">${ic('duo')}<span><b>Entrenar con un niño</b><small>El ejercicio equivalente para cada uno de los tuyos</small></span>${ic('ir')}</a></nav>
+    <h2>Tus escaleras</h2><p class="intro">Cada lista es una escalera, de menos a más, y tu peldaño está marcado. En los ejercicios con peso se avanza sumando kilos.</p><div class="chips" role="group" aria-label="Zona">${[...ZONAS, 'Trote', 'Movilidad'].map(z => `<button data-a="zona" data-v="${z}" aria-pressed="${z === zona}">${z}</button>`).join('')}</div>
+    <div class="escs">${zona === 'Trote' ? `<section class="esc"><h2>Niveles de trote</h2><ol class="pelds nt">${TROTE.map((t, k) => `<li class="${k === S.trote.n ? 'act' : k < S.trote.n ? 'ya' : ''}" ${k === S.trote.n ? 'aria-current="true"' : ''}><a href="#/trote"><i>${k + 1}</i><span><b>${t.n}</b><small>${k === S.trote.n ? 'Estás aquí' : `${Math.round(planTrote(k).reduce((a, x) => a + x[1], 0) / 60)} min con caminata`}</small></span></a></li>`).join('')}</ol></section><section class="esc"><h2>${TEC.n}</h2><ol class="lista">${TEC.p.map(id => `<li><a href="#/ejercicio/${id}">${mini(id)}<span><b>${EX[id].n}</b><small>${EX[id].r[1]} s${porLado(id)}</small></span></a></li>`).join('')}</ol></section>` : zona === 'Movilidad' ? `<section class="esc"><h2>${EXTRA.n}</h2><ol class="lista">${EXTRA.p.map(id => `<li><a href="#/ejercicio/${id}">${mini(id)}<span><b>${EX[id].n}</b><small>${EX[id].r[1]} s${porLado(id)}</small></span></a></li>`).join('')}</ol></section>` : fs.map(f => { const p = paso(f), ip = FAM[f].p.indexOf(p); return `<section class="esc"><h2>${FAM[f].n}</h2><ol class="pelds">${FAM[f].p.map((id, i) => `<li class="${id === p ? 'act' : i < ip ? 'ya' : ''} ${tiene(id) ? '' : 'sin'}" ${id === p ? 'aria-current="true"' : ''}><a href="#/ejercicio/${id}"><i>${i + 1}</i>${mini(id)}<span><b>${EX[id].n}</b><small>${!tiene(id) ? 'Necesita ' + EX[id].need.filter(k => !S.eq[k]).map(k => NEED[k].toLowerCase()).join(' y ') : id === p ? 'Estás aquí' : `${EX[id].r[0]} a ${EX[id].r[1]}${EX[id].t === 'seg' ? ' s' : ' reps'}${porLado(id)}`}</small></span></a></li>`).join('')}</ol></section>`; }).join('')}
     ${zona === 'Espalda' && !S.eq.barra ? `<p class="nota">Con una barra de puerta se suman las dominadas. Actívala en <a href="#/ajustes">Ajustes</a>.</p>` : ''}</div>`);
   };
   V.ejercicio = id => {
@@ -1357,6 +1455,7 @@ const App = (() => {
     ${e.kg ? `<div class="paso-n"><span>${e.kg === 2 ? 'Peso de cada mancuerna' : 'Peso de la mochila'}</span>${stepper('kg', id, kgDe(id), 'kg')}</div>` : ''}
     ${best ? `<p class="nota">Tu mejor serie: <b>${unidad(id, best)}${e.t === 'rep' ? ' repeticiones' : ''}</b>. La última vez: ${ultimos(id).join(', ')}.</p>` : ''}
     ${f ? act ? `<p class="aqui">${ic('ok')} Este es tu peldaño actual en ${FAM[f].n.toLowerCase()}.</p>` : tiene(id) && familias().includes(f) ? `<button class="btn sec" data-a="ponerPaso" data-v="${id}">Entrenar con este</button>` : '' : ''}
+    ${f && KF[f] ? Duo.ficha(f) : ''}
     <div class="pn">${p[i - 1] ? `<a href="#/ejercicio/${p[i - 1]}">${ic('atras')}<span><small>${f && !FAM[f].peso ? 'Más fácil' : 'Anterior'}</small>${EX[p[i - 1]].n}</span></a>` : '<span></span>'}${p[i + 1] ? `<a href="#/ejercicio/${p[i + 1]}"><span><small>${f && !FAM[f].peso ? 'Más difícil' : 'Siguiente'}</small>${EX[p[i + 1]].n}</span>${ic('ir')}</a>` : ''}</div></div></div>`);
   };
   const stepper = (a, k, v, u) => `<div class="step"><button data-a="${a}" data-k="${k}" data-v="-1" aria-label="Menos">${ic('menos')}</button><output>${num(v)}${u ? ' ' + u : ''}</output><button data-a="${a}" data-k="${k}" data-v="1" aria-label="Más">${ic('mas')}</button></div>`;
@@ -1382,7 +1481,7 @@ const App = (() => {
   function racha() { const l0 = lunesDe(hoy()); let n = 0, l = l0; const ok = a => S.logs.filter(x => x.d >= a && x.d < sumar(a, 7)).length >= 3; if (ok(l)) n++; l = sumar(l, -7); while (ok(l)) { n++; l = sumar(l, -7); } return n; }
   V.avance = () => {
     const tot = S.logs.length, r = racha(), ts = TEST.filter(t => !t.need || S.eq[t.need]);
-    return marco('avance', cab('Avance', null, '', { f: 'pesas', sub: tot ? `${tot} ${tot === 1 ? 'sesión' : 'sesiones'} en total${r > 1 ? ` y ${r} semanas seguidas con tres o más` : ''}.` : 'Tus minutos, tus medidas y cada peldaño que subas.' }) + `<div class="cols">
+    return marco('avance', cab('Avance', null, '', { f: 'pesas', sub: tot ? `${tot} ${tot === 1 ? 'sesión' : 'sesiones'} en total${r > 1 ? ` y ${r} semanas seguidas con tres o más` : ''}${Duo.veces() ? `. ${pl(Duo.veces(), 'vez', 'veces')} de a dos` : ''}.` : 'Tus minutos, tus medidas y cada peldaño que subas.' }) + `<div class="cols">
     <div><h2>Minutos por semana</h2>${barras()}
     <h2>Tus peldaños</h2><ul class="mapa">${familias().map(f => { const e = escalera(f), i = e.indexOf(paso(f)); return `<li><a href="#/ejercicio/${paso(f)}"><span><b>${FAM[f].n}</b><small>${EX[paso(f)].n}</small></span><span class="pts" aria-label="Peldaño ${i + 1} de ${e.length}">${e.map((_, k) => `<i class="${k <= i ? 'on' : ''}" style="height:${6 + k * 3}px"></i>`).join('')}</span></a></li>`; }).join('')}</ul></div>
     <div>${(S.evals || []).length ? `<a class="btn sec gr" href="#/resultado">Ver el resultado de tu test</a>` : `<a class="btn gr" href="#/test">Hacer el test inicial</a>`}<h2>Pruebas</h2><p class="nota">Cada resultado que has anotado. El test guiado las llena solo.</p><ul class="pruebas">${ts.map(t => { const h = S.tests.filter(x => x.id === t.id), u = h[h.length - 1], p = h[0]; return `<li><button data-a="prueba" data-v="${t.id}"><span><b>${t.n}</b><small>${u ? `${corta(u.d)}${h.length > 1 ? `, partiste con ${p.v}` : ''}` : 'Sin medir'}</small></span><em>${u ? u.v + (t.u === 'seg' ? ' s' : '') : ic('mas')}</em></button></li>`; }).join('')}</ul>
@@ -1428,6 +1527,7 @@ const App = (() => {
 
   // ---------- entrenamiento guiado
   let T = null; // {q, i, est, fin, ...}
+  const X0duo = () => Duo.on(); // se decide al abrir, así no cambia a mitad de la sesión
   function abrirEntreno(ses, dia) {
     if (!SES[ses] || !['fuerza', 'mov'].includes(SES[ses].k)) { location.hash = '#/'; return ''; }
     if (!T || T.ses !== ses) {
@@ -1435,7 +1535,7 @@ const App = (() => {
       T = c ? { ...c, t0: Date.now() - c.lleva * 1000 } : { ses, dia: +dia || 0, q: secuencia(ses), i: 0, hechas: {}, t0: Date.now() };
       T.est = 'espera';
     }
-    despierta(true); clearInterval(T.iv); T.iv = setInterval(latido, 100);
+    T.duo = X0duo(ses); despierta(true); clearInterval(T.iv); T.iv = setInterval(latido, 100);
     setTimeout(() => entrarPaso(true), 0);
     return `<main id="v" class="play k-${SES[ses].k}" tabindex="-1"></main>`;
   }
@@ -1443,9 +1543,9 @@ const App = (() => {
   function entrarPaso(inicial) {
     if (!T) return; const p = T.q[T.i]; if (!p) return terminar(); persistir();
     T.lado = 0; T.pausa = 0;
-    if (p.k === 'rest') { T.est = 'descanso'; T.fin = Date.now() + p.seg * 1000; T.tot = p.seg; const n = T.q[T.i + 1]; if (n) decir(`Descansa. Sigue ${EX[n.ex].n}`); }
+    if (p.k === 'rest') { T.est = 'descanso'; T.fin = Date.now() + p.seg * 1000; T.tot = p.seg; const n = T.q[T.i + 1]; if (n) decir(`Descansa. Sigue ${EX[n.ex].n}${T.duo ? Duo.voz(n, T) : ''}`); }
     else if (p.k === 'mov') { T.valor = p.seg; if (inicial) T.est = 'espera'; else prep(6); if (!inicial) decir(EX[p.ex].n); }
-    else { T.est = 'espera'; T.valor = p.meta; decir(`${EX[p.ex].n}, ${p.meta} ${EX[p.ex].t === 'seg' ? 'segundos' : 'repeticiones'}${porLado(p.ex)}`); }
+    else { T.est = 'espera'; T.valor = p.meta; decir(`${EX[p.ex].n}, ${p.meta} ${EX[p.ex].t === 'seg' ? 'segundos' : 'repeticiones'}${porLado(p.ex)}${T.duo ? Duo.voz(p, T) : ''}`); }
     pintar();
   }
   function prep(s = 4) { T.est = 'prep'; T.fin = Date.now() + s * 1000; T.tot = s; T.u = null; }
@@ -1470,20 +1570,20 @@ const App = (() => {
     const p = T.q[T.i], X = SES[T.ses], prox = T.q.slice(T.i + (p.k === 'rest' ? 1 : 1)).find(x => x.ex), ver = p.k === 'rest' ? prox : p, e = EX[ver.ex];
     const sets = T.q.filter(x => x.k !== 'rest'), done = T.q.slice(0, T.i).filter(x => x.k !== 'rest').length;
     const nuevo = p.k === 'set' && !ultimos(p.ex) && !T.hechas[p.ex];
-    let c = '';
+    let c = ''; const K = T.duo ? Duo.par(ver, T) : null, kid = K ? Duo.panel(K, p.k === 'rest') : '';
     const ladoTxt = e.lado === 1 && !ver.junto ? (T.lado ? 'Segundo lado' : 'Primer lado') : '';
     if (p.k === 'rest') {
       const u = T.ult && T.hechas[T.ult.ex];
-      c = `<p class="sub">Descanso</p><div class="reloj" id="reloj">${mmss((T.fin - Date.now()) / 1000)}</div><div class="barra"><i id="pasa"></i></div>${u ? `<div class="paso-n"><span>${EX[T.ult.ex].n}: hiciste</span>${stepper('corrige', 'x', u[T.ult.k], EX[T.ult.ex].t === 'seg' ? 's' : '')}</div>` : ''}<p class="sigue">Sigue <b>${e.n}</b>${ver.k === 'set' ? `, serie ${ver.i + 1} de ${ver.de}` : ''}</p><div class="bots"><button class="btn sec" data-a="mas15">15 s más</button><button class="btn" data-a="saltar">Seguir ya</button></div>`;
+      c = `<p class="sub">Descanso</p><div class="reloj" id="reloj">${mmss((T.fin - Date.now()) / 1000)}</div><div class="barra"><i id="pasa"></i></div>${u ? `<div class="paso-n"><span>${EX[T.ult.ex].n}: hiciste</span>${stepper('corrige', 'x', u[T.ult.k], EX[T.ult.ex].t === 'seg' ? 's' : '')}</div>` : ''}<p class="sigue">Sigue <b>${e.n}</b>${ver.k === 'set' ? `, serie ${ver.i + 1} de ${ver.de}` : ''}</p>${kid}<div class="bots"><button class="btn sec" data-a="mas15">15 s más</button><button class="btn" data-a="saltar">Seguir ya</button></div>`;
     } else if (T.est === 'espera') {
-      c = `<h1>${e.n}</h1>${p.k === 'set' ? `<p class="sub">Serie ${p.i + 1} de ${p.de}${e.kg ? `, ${carga(p.ex)} de ${num(kgDe(p.ex))} kg` : ''}</p>${numGrande(p, e)}${series(p)}` : `<p class="sub">${['Calentamiento', '', 'Estiramiento'][p.fase]}, ${p.seg} segundos${EX[p.ex].lado && !p.junto ? ' por lado' : ''}</p>`}${nuevo ? cues(e) : p.k === 'mov' ? cues(e) : ''}<div class="bots">${p.k === 'set' && e.t === 'rep' ? `<button class="btn gr" data-a="hecha">Serie hecha</button>` : `<button class="btn gr" data-a="arrancar">Empezar</button>`}</div>`;
+      c = `<h1>${e.n}</h1>${p.k === 'set' ? `<p class="sub">Serie ${p.i + 1} de ${p.de}${e.kg ? `, ${carga(p.ex)} de ${num(kgDe(p.ex))} kg` : ''}</p>${numGrande(p, e)}${series(p)}` : `<p class="sub">${['Calentamiento', '', 'Estiramiento'][p.fase]}, ${p.seg} segundos${EX[p.ex].lado && !p.junto ? ' por lado' : ''}</p>`}${kid}${nuevo || p.k === 'mov' ? K ? `<details class="cq"><summary>Cómo se hace el tuyo</summary>${cues(e)}</details>` : cues(e) : ''}<div class="bots">${p.k === 'set' && e.t === 'rep' ? `<button class="btn gr" data-a="hecha">Serie hecha</button>` : `<button class="btn gr" data-a="arrancar">Empezar</button>`}</div>`;
     } else {
-      c = `<h1>${e.n}</h1><p class="sub">${T.est === 'prep' ? 'Prepárate' : ladoTxt || (p.k === 'set' ? `Serie ${p.i + 1} de ${p.de}` : ['Calentamiento', '', 'Estiramiento'][p.fase])}</p><div class="reloj ${T.est}" id="reloj">${T.est === 'prep' ? Math.ceil((T.fin - Date.now()) / 1000) : mmss((T.fin - Date.now()) / 1000)}</div><div class="barra"><i id="pasa"></i></div>${T.est === 'prep' || p.k === 'mov' ? cues(e) : ''}<div class="bots"><button class="btn sec" data-a="pausa">${T.pausa ? 'Seguir' : 'Pausa'}</button><button class="btn" data-a="${p.k === 'mov' ? 'saltar' : 'corta'}">${p.k === 'mov' ? 'Siguiente' : 'Hasta aquí'}</button></div>`;
+      c = `<h1>${e.n}</h1><p class="sub">${T.est === 'prep' ? 'Prepárate' : ladoTxt || (p.k === 'set' ? `Serie ${p.i + 1} de ${p.de}` : ['Calentamiento', '', 'Estiramiento'][p.fase])}</p><div class="reloj ${T.est}" id="reloj">${T.est === 'prep' ? Math.ceil((T.fin - Date.now()) / 1000) : mmss((T.fin - Date.now()) / 1000)}</div><div class="barra"><i id="pasa"></i></div>${kid}${!K && (T.est === 'prep' || p.k === 'mov') ? cues(e) : ''}<div class="bots"><button class="btn sec" data-a="pausa">${T.pausa ? 'Seguir' : 'Pausa'}</button><button class="btn" data-a="${p.k === 'mov' ? 'saltar' : 'corta'}">${p.k === 'mov' ? 'Siguiente' : 'Hasta aquí'}</button></div>`;
     }
-    const figId = e.fig, viejo = el.querySelector('.cancha'), igual = viejo && viejo.dataset.fig === figId;
+    const figId = e.fig, cual = figId + (K && K.fig ? '+' + K.fig : ''), igual = el.dataset.cual === cual && el.querySelector('.cancha');
     const top = `<div class="ptop"><button class="icb" data-a="salir" aria-label="Salir">${ic('x')}</button><div class="pp" role="progressbar" aria-valuemin="0" aria-valuemax="${sets.length}" aria-valuenow="${done}" aria-label="Avance de la sesión">${[0, 1, 2].map(f => { const a = sets.filter(x => x.fase === f); if (!a.length) return ''; const d = T.q.slice(0, T.i).filter(x => x.k !== 'rest' && x.fase === f).length; return `<span style="flex:${a.length}"><i style="width:${d / a.length * 100}%"></i></span>`; }).join('')}</div><button class="icb" data-a="ayuda" data-v="${ver.ex}" aria-label="Cómo se hace">${ic('guia')}</button></div>`;
     if (igual) { el.querySelector('.ptop').outerHTML = top; el.querySelector('.pan').innerHTML = c; }
-    else { el.innerHTML = `${top}${fig(figId)}<section class="pan">${c}</section>`; animar(el); }
+    else { el.dataset.cual = cual; el.innerHTML = `${top}${K && K.fig ? Duo.dos(fig(figId), K) : fig(figId)}<section class="pan">${c}</section>`; animar(el); }
     T.u = null;
   }
   const series = p => p.de < 2 ? '' : `<ol class="ser">${[...Array(p.de)].map((_, k) => { const h = (T.hechas[p.ex] || [])[k]; return `<li class="${k < p.i ? 'ya' : k === p.i ? 'act' : ''}">${p.de > 4 ? '' : 'Serie '}${k + 1}${k < p.i && h != null ? ': ' + h : ''}</li>`; }).join('')}</ol>`;
@@ -1494,7 +1594,7 @@ const App = (() => {
   let fin = null;
   function terminar() {
     const min = Math.max(1, Math.round(Math.min((Date.now() - T.t0) / 1000, 3 * 3600) / 60)), X = SES[T.ses], sp = semanaPlan(), ej = T.hechas;
-    const log = { id: Date.now(), d: hoy(), dia: semanaFechas()[T.dia], ses: T.ses, k: X.k, min, ej };
+    const log = { id: Date.now(), d: hoy(), dia: semanaFechas()[T.dia], ses: T.ses, k: X.k, min, ej, ...(T.duo ? { duo: 1 } : {}) };
     const subir = [], bajar = [], rec = [];
     Object.entries(ej).forEach(([id, a]) => {
       const f = famDe(id), [lo, hi] = rango(id, sp), prev = Math.max(0, ...S.logs.filter(l => l.ej && l.ej[id]).flatMap(l => l.ej[id])), m = Math.max(...a);
@@ -1510,7 +1610,7 @@ const App = (() => {
   V.listo = () => {
     if (!fin) { location.hash = '#/'; return ''; } const { log, subir, bajar, rec } = fin, ej = Object.entries(log.ej || {}), ser = ej.reduce((a, [, v]) => a + v.length, 0);
     const sg = log.d === hoy() && sigue(hoy());
-    return `<main id="v" class="fin" tabindex="-1"><header class="fh k-${log.k}">${foto(log.k === 'bici' ? 'bici' : log.ses)}</header><div class="obt k-${log.k}"><h1>${log.k === 'bici' ? 'Buena pedaleada' : log.ses === 'tecnica' ? 'Buena técnica' : log.k === 'mov' ? 'Cuerpo suelto' : fin.parcial ? 'Sesión guardada' : 'Sesión completa'}</h1><p>${pl(log.min, 'minuto', 'minutos')}${ser ? ` y ${pl(ser, 'serie', 'series')}` : ''}. ${sg ? '' : SES[log.ses] && log.k === 'fuerza' ? 'Come algo con proteína en las próximas horas.' : log.k === 'bici' ? 'Toma agua y estira las piernas un par de minutos.' : ''}</p>${siguiente()}
+    return `<main id="v" class="fin" tabindex="-1"><header class="fh k-${log.k}">${foto(log.k === 'bici' ? 'bici' : log.ses)}</header><div class="obt k-${log.k}"><h1>${log.k === 'bici' ? 'Buena pedaleada' : log.ses === 'tecnica' ? 'Buena técnica' : log.k === 'mov' ? 'Cuerpo suelto' : fin.parcial ? 'Sesión guardada' : 'Sesión completa'}</h1><p>${pl(log.min, 'minuto', 'minutos')}${ser ? ` y ${pl(ser, 'serie', 'series')}` : ''}. ${sg ? '' : SES[log.ses] && log.k === 'fuerza' ? 'Come algo con proteína en las próximas horas.' : log.k === 'bici' ? 'Toma agua y estira las piernas un par de minutos.' : ''}</p>${log.duo ? Duo.logro() : ''}${siguiente()}
     ${log.k === 'bici' ? `<div class="paso-n"><label for="km">Kilómetros, si los sabes</label><input id="km" class="txt cto" inputmode="decimal" data-i="km" value="${log.km ? num(log.km) : ''}" placeholder="0"></div>` : ''}
     ${rec.length ? `<h3>Tus mejores series</h3><ul class="plano">${rec.map(([id, m]) => `<li>${EX[id].n}: <b>${unidad(id, m)}${EX[id].t === 'rep' ? ' repeticiones' : ''}</b></li>`).join('')}</ul>` : ''}
     ${subir.length ? `<h3>Listo para algo más difícil</h3>${subir.map((x, i) => `<div class="sube">${x.a ? `${mini(x.a)}<span>${x.ok ? `Desde la próxima: <b>${EX[x.a].n}</b>` : `Llegaste al máximo en ${EX[x.id].n.toLowerCase()}. Sigue <b>${EX[x.a].n}</b>`}</span>${x.ok ? ic('ok') : `<button class="btn chico" data-a="subir" data-v="${i}">Subir</button>`}` : x.kg ? `${mini(x.id)}<span>${x.ok ? `${EX[x.id].kg === 2 ? 'Mancuerna' : 'Mochila'} en ${num(S.kg[x.id])} kg` : `Suma 1 kilo ${EX[x.id].kg === 2 ? 'por mancuerna' : 'a la mochila'} en ${EX[x.id].n.toLowerCase()}`}</span>${x.ok ? ic('ok') : `<button class="btn chico" data-a="subir" data-v="${i}">Sumar</button>`}` : `${mini(x.id)}<span>Estás en el último peldaño de ${FAM[x.f].n.toLowerCase()}. Baja en 4 segundos para seguir progresando.</span>`}</div>`).join('')}` : ''}
@@ -1523,7 +1623,7 @@ const App = (() => {
   let B = null;
   function abrirBici(tipo, dia) {
     if (!BICI[tipo]) { location.hash = '#/bici'; return ''; }
-    if (!B || B.tipo !== tipo) B = { tipo, dia: +dia || 0, s: BICI[tipo].f(semanaPlan().w), t: 0, on: false, j: -1 };
+    if (!B || B.tipo !== tipo) B = { tipo, dia: +dia || 0, s: BICI[tipo].f(semanaPlan().w), t: 0, on: false, j: -1, duo: Duo.on() };
     B.tot = B.s.reduce((a, b) => a + b[1], 0); despierta(true); clearInterval(B.iv); B.iv = setInterval(latBici, 200); B.ult = Date.now();
     setTimeout(pintarBici, 0); return `<main id="v" class="play bici k-bici" tabindex="-1"></main>`;
   }
@@ -1533,18 +1633,18 @@ const App = (() => {
     const [j, q] = tramo(B.t); if (j >= B.s.length) return finBici();
     const s = Math.ceil(q);
     if (j !== B.j) { B.j = j; son.ya(); decir(`${ESF[B.s[j][0]]}, ${B.s[j][1] >= 60 ? Math.round(B.s[j][1] / 60) + ' minutos' : B.s[j][1] + ' segundos'}`); pintarBici(); }
-    if (s !== B.u) { B.u = s; const e = $('#reloj'); if (e) e.textContent = mmss(s); if (s <= 3 && s > 0) son.tic(); const g = $('#bp'); if (g) g.innerHTML = perfil(B.s, 60, B.t); const r = $('#br'); if (r) r.textContent = `Quedan ${mmss(B.tot - B.t)}`; }
+    if (B.duo && Duo.turno(B.t).id !== B.kd) pintarBici(); if (s !== B.u) { B.u = s; const e = $('#reloj'); if (e) e.textContent = mmss(s); if (s <= 3 && s > 0) son.tic(); const g = $('#bp'); if (g) g.innerHTML = perfil(B.s, 60, B.t); const r = $('#br'); if (r) r.textContent = `Quedan ${mmss(B.tot - B.t)}`; }
   }
   function pintarBici() {
-    const el = $('#v'); if (!B || !el || !el.classList.contains('bici')) return; const [j, q] = tramo(B.t), x = B.s[j] || B.s[B.s.length - 1], n = B.s[j + 1];
-    const pan = `<h1>${B.t ? ESF[x[0]] : BICI[B.tipo].n}</h1><p class="sub">${B.t ? `Esfuerzo ${x[0]} de 10` : `${Math.round(B.tot / 60)} minutos`}</p><div class="reloj e${x[0] > 6 ? 3 : 1}" id="reloj">${mmss(q)}</div><div id="bp">${perfil(B.s, 60, B.t)}</div><p class="sigue">${n ? `Después: <b>${ESF[n[0]]}</b>, ${n[1] < 60 ? n[1] + ' s' : mmss(n[1]) + ' min'}` : 'Último tramo'} <span id="br">Quedan ${mmss(B.tot - B.t)}</span></p>${!B.t ? `<p class="nota">${S.bici === 'calle' ? 'Los sonidos te avisan cada cambio, así no miras el teléfono. Deja la pantalla encendida y usa casco.' : 'Los sonidos te avisan cada cambio. Sube la resistencia en los tramos fuertes.'}</p>` : ''}<div class="bots">${B.t ? `<button class="btn sec" data-a="finBici">Terminar</button>` : ''}<button class="btn gr" data-a="biciOn">${B.on ? 'Pausa' : B.t ? 'Seguir' : 'Empezar'}</button></div>`;
-    if (el.querySelector('.cancha')) el.querySelector('.pan').innerHTML = pan; else { el.innerHTML = `<div class="ptop"><button class="icb" data-a="salir" aria-label="Salir">${ic('x')}</button></div>${fig(bicFig())}<section class="pan">${pan}</section>`; animar(el); }
+    const el = $('#v'); if (!B || !el || !el.classList.contains('bici')) return; const [j, q] = tramo(B.t), x = B.s[j] || B.s[B.s.length - 1], n = B.s[j + 1], K = B.duo ? Duo.turno(B.t) : null; if (K && B.kd !== K.id) { if (B.on) Duo.vozTurno(B.t); B.kd = K.id; }
+    const pan = `<h1>${B.t ? ESF[x[0]] : BICI[B.tipo].n}</h1><p class="sub">${B.t ? `Esfuerzo ${x[0]} de 10` : `${Math.round(B.tot / 60)} minutos`}</p><div class="reloj e${x[0] > 6 ? 3 : 1}" id="reloj">${mmss(q)}</div><div id="bp">${perfil(B.s, 60, B.t)}</div><p class="sigue">${n ? `Después: <b>${ESF[n[0]]}</b>, ${n[1] < 60 ? n[1] + ' s' : mmss(n[1]) + ' min'}` : 'Último tramo'} <span id="br">Quedan ${mmss(B.tot - B.t)}</span></p>${!B.t && !K ? `<p class="nota">${S.bici === 'calle' ? 'Los sonidos te avisan cada cambio, así no miras el teléfono. Deja la pantalla encendida y usa casco.' : 'Los sonidos te avisan cada cambio. Sube la resistencia en los tramos fuertes.'}</p>` : ''}${K ? Duo.panel(K) : ''}<div class="bots">${B.t ? `<button class="btn sec" data-a="finBici">Terminar</button>` : ''}<button class="btn gr" data-a="biciOn">${B.on ? 'Pausa' : B.t ? 'Seguir' : 'Empezar'}</button></div>`;
+    const cual = 'bici' + (K && K.fig || ''); if (el.dataset.cual === cual && el.querySelector('.cancha')) el.querySelector('.pan').innerHTML = pan; else { el.dataset.cual = cual; el.innerHTML = `<div class="ptop"><button class="icb" data-a="salir" aria-label="Salir">${ic('x')}</button></div>${K && K.fig ? Duo.dos(fig(bicFig()), K) : fig(bicFig())}<section class="pan">${pan}</section>`; animar(el); }
     const f = el.querySelector('.cancha')._f; if (f && !matchMedia('(prefers-reduced-motion: reduce)').matches) { f.paused = !B.on && B.t > 0; f.speed = x[0] > 7 ? 1.7 : x[0] === 7 ? .75 : 1; }
   }
   const cerrarB = () => { if (B) clearInterval(B.iv); B = null; despierta(false); };
   function finBici() {
     const min = Math.round(B.t / 60); if (min < 1) { cerrarB(); location.hash = '#/bici'; toast('Muy corta para guardarla'); return; }
-    const f = semanaFechas()[B.dia], s = sesDe(f), log = { id: Date.now(), d: hoy(), dia: f, ses: SES[s].k === 'bici' ? s : 'bici_suave', bt: B.tipo, k: 'bici', min };
+    const f = semanaFechas()[B.dia], s = sesDe(f), log = { id: Date.now(), d: hoy(), dia: f, ses: SES[s].k === 'bici' ? s : 'bici_suave', bt: B.tipo, k: 'bici', min, ...(B.duo ? { duo: 1 } : {}) };
     S.logs.push(log); guardar(); cerrarB(); son.fin(); fin = { log, subir: [], bajar: [], rec: [] }; location.hash = '#/listo';
   }
 
@@ -1588,7 +1688,7 @@ const App = (() => {
     arrancar: () => { prep(T.q[T.i].k === 'mov' ? 3 : 4); pintar(); },
     pausa: () => { if (T.pausa) { T.fin = Date.now() + T.pausa; T.pausa = 0; } else T.pausa = Math.max(1, T.fin - Date.now()); pintar(); if (T.pausa) { const r = $('#reloj'); r.textContent = mmss(T.pausa / 1000); } },
     corta: () => { if (T.est === 'prep') { T.est = 'espera'; T.pausa = 0; pintar(); return; } const r = (T.pausa || T.fin - Date.now()) / 1000; T.pausa = 0; anotar(Math.max(1, Math.round(T.tot - r))); },
-    saltar: () => { T.i++; entrarPaso(); const n = T.q[T.i]; if (n && n.k === 'set' && EX[n.ex].t === 'seg') { prep(4); pintar(); } },
+    saltar: () => { T.i++; entrarPaso(); const n = T && T.q[T.i]; if (n && n.k === 'set' && EX[n.ex].t === 'seg') { prep(4); pintar(); } },
     mas15: () => { T.fin += 15000; T.tot += 15; T.u = null; },
     corrige: v => { const a = T.hechas[T.ult.ex], e = EX[T.ult.ex]; a[T.ult.k] = Math.max(0, a[T.ult.k] + +v * (e.t === 'seg' ? 5 : 1)); persistir(); pintar(); },
     ayuda: v => { const e = EX[v], f = famDe(v), a = f && vecino(f, v, -1), z = f && vecino(f, v, 1), act = T && T.q[T.i]; if (T && ['prep', 'corre'].includes(T.est) && !T.pausa) A.pausa(); hoja(`${fig(v, 'baja')}<h2>${e.n}</h2>${cues(e)}${e.kg ? `<div class="paso-n"><span>${e.kg === 2 ? 'Peso de cada mancuerna' : 'Peso de la mochila'}</span>${stepper('kgT', v, kgDe(v), 'kg')}</div>` : ''}${act && act.fase === 1 && (a || z) ? `<div class="bots col">${a ? `<button class="btn sec" data-a="cambiaEx" data-k="${v}" data-v="${a}">Más fácil: ${EX[a].n}</button>` : ''}${z ? `<button class="btn sec" data-a="cambiaEx" data-k="${v}" data-v="${z}">Más difícil: ${EX[z].n}</button>` : ''}</div>` : ''}`); },
@@ -1661,7 +1761,7 @@ const App = (() => {
   let diaPintado = hoy();
   // lo que usan los otros módulos
   const x = { V, A, CH, INP, $, esc, ic, num, mmss, iso, hoy, sumar, lunesDe, deIso, diaSem, corta, DIAS, marco, cab, seg, hoja, cerrarHoja, toast, bip, son, decir, despierta, vibrar, guardar: () => guardar(), render: () => render(), perfil, pl, sesDe, tipoBici, nombreSes, cumplida, hecho, semanaFechas, fig, mini, animar, stepper, nro, paso, vecino, tiene, familias, escalera, famDe, ultimos, rango, unidad, minutos, etapas, sigue, siguiente, foto, guiaTrote, tramosDe, enlaceDe, botonDe, logsDe, abrirAudio, kgDe, mol: () => S.mol, plan };
-  return { boot, get S() { return S; }, get T() { return T; }, get B() { return B; }, semanaPlan, secuencia, minutos, plan, render, guardar, paso, x };
+  return { boot, repinta: () => pintar(), get S() { return S; }, get T() { return T; }, get B() { return B; }, semanaPlan, secuencia, minutos, plan, render, guardar, paso, x };
 })();
 
 </script>
@@ -1707,16 +1807,16 @@ const Salida = (() => {
   const trozo = 400;
   function persiste(todo) {
     if (!activa()) return; const p = G.r.pts, n = Math.floor(p.length / trozo); for (let i = todo ? 0 : Math.max(0, G.tz || 0); i <= n; i++) pone(`${KA}-${i}`, p.slice(i * trozo, (i + 1) * trozo)); G.tz = n;
-    pone(KA, { r: { ...G.r, pts: 0 }, np: p.length, tipo: G.tipo, dep: G.dep, vu: G.vu, nv: G.nv, dia: G.dia, act: G.act, ruta: G.ruta, prog: G.prog, id: G.id, ts: Date.now() });
+    pone(KA, { r: { ...G.r, pts: 0 }, np: p.length, tipo: G.tipo, dep: G.dep, vu: G.vu, nv: G.nv, duo: G.duo, dia: G.dia, act: G.act, ruta: G.ruta, prog: G.prog, id: G.id, ts: Date.now() });
   }
   function olvida() { try { Object.keys(localStorage).filter(k => k === KA || k.startsWith(KA + '-')).forEach(k => localStorage.removeItem(k)); } catch (_) {} }
   function recupera() {
     const z = leer(KA); if (!z || !z.r) return; const pts = []; for (let i = 0; pts.length < z.np; i++) { const t = leer(`${KA}-${i}`); if (!t || !t.length) break; pts.push(...t); }
     z.r.pts = pts; const viejo = Date.now() - z.ts > 3 * 36e5; if (viejo || z.r.est === 'anda' && Date.now() - z.ts > 30 * 6e4) z.r.est = 'pausa';
-    arma({ r: z.r, dep: z.dep || 'bici', vu: z.vu, nv: z.nv, tipo: z.tipo, dia: z.dia, act: z.act, ruta: z.ruta, prog: z.prog, id: z.id, vuelta: 1 }); vigila();
+    arma({ r: z.r, dep: z.dep || 'bici', vu: z.vu, nv: z.nv, duo: z.duo, tipo: z.tipo, dia: z.dia, act: z.act, ruta: z.ruta, prog: z.prog, id: z.id, vuelta: 1 }); vigila();
   }
   function arma(o) {
-    G = { act: 0, j: -1, sen: 'busca', sigue: true, prog: 0, fuera: 0, ...o }; if (G.dep === 'trote') { if (G.nv == null) G.nv = st().trote.n; if (SES[G.tipo]) G.guia = G.tipo === 'cal' ? calTrote(G.nv) : planTrote(G.nv); if (plaza()) { G.vu = G.vu || {}; G.cv = Gps.vueltas(plaza().l, G.vu, (n, s) => { son.fin(); habla(`Vuelta ${n}. ${hablaT(s)}`); pintaV(); }); } } else if (G.tipo && BICI[G.tipo]) G.guia = BICI[G.tipo].f(App.semanaPlan().w);
+    G = { act: 0, j: -1, sen: 'busca', sigue: true, prog: 0, fuera: 0, ...o }; if (G.dep === 'trote') { if (G.nv == null) G.nv = st().trote.n; if (SES[G.tipo]) G.guia = G.duo ? Duo.guia(G.tipo) : G.tipo === 'cal' ? calTrote(G.nv) : planTrote(G.nv); if (plaza()) { G.vu = G.vu || {}; G.cv = Gps.vueltas(plaza().l, G.vu, (n, s) => { son.fin(); habla(`Vuelta ${n}. ${hablaT(s)}`); pintaV(); }); } } else if (G.tipo && BICI[G.tipo]) G.guia = BICI[G.tipo].f(App.semanaPlan().w);
     if (G.ruta) G.giros = giros(G.ruta.l);
     G.m = Gps.motor(G.r, {
       senal: s => { G.sen = s; }, pausa: x => { if (st().cfg.bipPausa !== 0) x ? bip(520, .12) : bip(780, .12); pinta(); },
@@ -1734,11 +1834,13 @@ const Salida = (() => {
   function suelta() { if (!G) return; clearInterval(G.iv); if (G.w != null) navigator.geolocation.clearWatch(G.w); G = null; despierta(false); }
   function late() {
     const n = Date.now(), dt = (n - G.ult) / 1000; G.ult = n; if (G.r.est === 'anda') { G.act += dt; if (G.guia) sigueGuia(); }
+    if (G.duo && esT() && !G.tope && G.r.m >= Duo.TOPE) { G.tope = 1; son.fin(); habla('Van dos coma cuatro kilómetros. Para un niño de 8 años es suficiente por hoy. Terminen caminando.'); toast('2,4 km: suficiente para un niño de 8 años'); }
     if (n - G.gu > 5000) { G.gu = n; persiste(); } cifras();
   }
   const tramo = t => { let a = 0; for (let j = 0; j < G.guia.length; j++) { if (t < a + G.guia[j][1]) return [j, a + G.guia[j][1] - t]; a += G.guia[j][1]; } return [G.guia.length, 0]; };
+  const nomG = x => x[2] || RT()[x[0]];
   function sigueGuia() {
-    const [j, q] = tramo(G.act), s = Math.ceil(q); if (j !== G.j) { G.j = j; if (j >= G.guia.length) { son.fin(); habla(esT() ? 'Listo, terminaste. Respira y camina un poco.' : 'Terminaste el plan de hoy. Puedes seguir a tu ritmo o volver suave.'); if (esT()) pinta(); } else { son.ya(); habla(`${RT()[G.guia[j][0]]}, ${esT() ? hablaT(G.guia[j][1]) : G.guia[j][1] >= 60 ? pl(Math.round(G.guia[j][1] / 60), 'minuto', 'minutos') : G.guia[j][1] + ' segundos'}`); } pintaGuia(); }
+    const [j, q] = tramo(G.act), s = Math.ceil(q); if (j !== G.j) { G.j = j; if (j >= G.guia.length) { son.fin(); habla(esT() ? 'Listo, terminaste. Respira y camina un poco.' : 'Terminaste el plan de hoy. Puedes seguir a tu ritmo o volver suave.'); if (esT()) pinta(); } else { son.ya(); habla(`${nomG(G.guia[j])}, ${esT() ? hablaT(G.guia[j][1]) : G.guia[j][1] >= 60 ? pl(Math.round(G.guia[j][1] / 60), 'minuto', 'minutos') : G.guia[j][1] + ' segundos'}`); } pintaGuia(); }
     if (s !== G.gs) { G.gs = s; if (j < G.guia.length && s <= 3 && s > 0) son.tic(); const e = $('#rgt'); if (e) e.textContent = mmss(s); }
   }
 
@@ -1762,8 +1864,8 @@ const Salida = (() => {
   let mapaR = null, dib = 0, linV = [], linN = 0;
   const abre = dep => (tipo, dia) => {
     if (G && G.dep !== dep && !activa()) suelta();
-    if (!G && dep === 'trote') { arma({ r: Gps.nueva(peso(), 'trote'), dep, tipo: SES[tipo] && SES[tipo].k === 'trote' ? tipo : null, dia: dia != null ? +dia : diaSem(hoy()) }); vigila(); }
-    if (!G) { const u = proxRuta; proxRuta = null; arma({ r: Gps.nueva(peso()), dep: 'bici', tipo: BICI[tipo] ? tipo : null, dia: dia != null ? +dia : diaSem(hoy()), ruta: u }); vigila(); }
+    if (!G && dep === 'trote') { arma({ r: Gps.nueva(peso(), 'trote'), dep, duo: Duo.on() ? 1 : 0, tipo: SES[tipo] && SES[tipo].k === 'trote' ? tipo : null, dia: dia != null ? +dia : diaSem(hoy()) }); vigila(); }
+    if (!G) { const u = proxRuta; proxRuta = null; arma({ r: Gps.nueva(peso()), dep: 'bici', duo: Duo.on() || tipo === 'paseo' ? 1 : 0, tipo: BICI[tipo] ? tipo : null, dia: dia != null ? +dia : diaSem(hoy()), ruta: u }); vigila(); }
     return `<main id="v" class="rid k-${G.dep}" tabindex="-1"><div class="rm" id="slot"></div><div class="rtop"><button class="icb bl" data-a="rMin" aria-label="${activa() ? 'Ir a la app sin cortar la salida' : 'Volver'}">${ic(activa() ? 'abajo' : 'x')}</button><div class="rsen" id="rsen" role="status"></div><button class="icb bl" data-a="rVoz" aria-pressed="${st().cfg.vozBici !== 0}" aria-label="Voz">${ic(st().cfg.vozBici !== 0 ? 'voz' : 'mudo')}</button></div><button class="icb bl rcen" id="rcen" data-a="rCentra" aria-label="Centrar el mapa en mí" hidden>${ic('mira')}</button><section class="rp" id="rp"></section></main>`;
   };
   V.salir = abre('bici'); V.trotar = abre('trote');
@@ -1784,7 +1886,7 @@ const Salida = (() => {
     if (!mapaR || !G || G.ahorro) return; const n = Date.now(); if (!ya && n - dib < 1500) return; dib = n; const p = G.r.pts; if (p.length - linN > 300 || p.length < linN) { const l = p.map(q => [q[0], q[1]]), hu = new Set(Gps.simplificar(l, 3)); p.forEach((q, i) => { if (q[5] || (p[i - 1] && p[i - 1][4] === q[4])) { hu.add(i); if (i) hu.add(i - 1); } }); linV = [...hu].sort((a, b) => a - b).map(i => p[i]); linN = p.length; }
     const l = Gps.tramos(linV.concat(p.slice(linN))), u = p[p.length - 1], pos = G.m.pos; if (u && pos && G.r.est === 'anda' && l.length && !G.r.autop) l[l.length - 1].l = l[l.length - 1].l.concat([[pos[0], pos[1]]]); mapaR.recorrido(l, esT());
   }
-  function pintaGuia() { const e = $('#rg'); if (!e || !G.guia) return; const [j, q] = tramo(G.act), x = G.guia[j], n = G.guia[j + 1]; e.className = 'rg ' + (x ? `z${x[0] > 6 ? 3 : x[0] > 3 ? 2 : 1}` : 'z0'); e.innerHTML = x ? `<b>${RT()[x[0]]}</b><em id="rgt">${mmss(q)}</em><small>${n ? `Después ${RT()[n[0]].toLowerCase()}${esT() ? ' ' + (n[1] < 60 ? n[1] + ' s' : num(n[1] / 60) + ' min') : ''}` : 'Último tramo'}</small>` : `<b>Plan cumplido</b><small>Sigue a tu ritmo</small>`; }
+  function pintaGuia() { const e = $('#rg'); if (!e || !G.guia) return; const [j, q] = tramo(G.act), x = G.guia[j], n = G.guia[j + 1]; e.className = 'rg ' + (x ? `z${x[0] > 6 ? 3 : x[0] > 3 ? 2 : 1}` : 'z0'); e.innerHTML = x ? `<b>${nomG(x)}</b><em id="rgt">${mmss(q)}</em><small>${n ? `Después ${nomG(n).toLowerCase()}${esT() ? ' ' + (n[1] < 60 ? n[1] + ' s' : num(n[1] / 60) + ' min') : ''}` : 'Último tramo'}</small>` : `<b>Plan cumplido</b><small>Sigue a tu ritmo</small>`; }
   // avance de vueltas: una marca por vuelta, la actual se llena según el ángulo recorrido
   function pintaV() { const e = $('#rvu'); if (!e || !G.vu) return; const n = G.vu.n || 0, m = Math.max(G.mv, n + (G.mv > n ? 0 : 1)), f = G.vu.c ? Math.max(0, Math.min(1, Math.max(G.vu.a - G.vu.lo, G.vu.hi - G.vu.a) / 360 - n)) : 0; e.innerHTML = m > 14 ? `<i style="--f:${Math.min(1, (n + f) / G.mv)}"></i>` : [...Array(m)].map((_, i) => `<i style="--f:${i < n ? 1 : i === n ? f.toFixed(2) : 0}"></i>`).join(''); }
   function pinta() {
@@ -1810,8 +1912,8 @@ const Salida = (() => {
     const r = G.r, d0 = new Date(r.t0), f = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`, S = st(), dia = sumar(lunesDe(f), G.dia != null ? G.dia : diaSem(f)), s = App.x.sesDe(dia), id = r.t0;
     const T = esT(), tg = G.guia && G.guia.reduce((a, b) => a + b[1], 0), log = T ? { id, d: f, dia, ses: G.tipo || 'trote', bt: G.tipo || 'libre', k: 'trote', min: Math.max(1, Math.round(r.mov / 60)), km: Math.round(r.m / 10) / 100, g: 1, h: `${String(d0.getHours()).padStart(2, '0')}:${String(d0.getMinutes()).padStart(2, '0')}`, mov: Math.round(r.mov), tt: r.pts.length ? r.pts[r.pts.length - 1][2] : Math.round(r.mov), up: Math.round(r.up), kc: Math.round(r.kcal), nv: G.nv, ...(G.vu ? { vu: G.vu.n || 0, vt: (G.vu.t || []).slice(0, 80), pz: plaza() ? plaza().n : '' } : {}), ...(tg && G.act >= tg * .9 ? { ok: 1 } : {}) } : { id, d: f, dia, ses: SES[s].k === 'bici' ? s : 'bici_suave', bt: G.tipo || 'libre', k: 'bici', min: Math.max(1, Math.round(r.mov / 60)), km: Math.round(r.m / 10) / 100, g: 1, h: `${String(d0.getHours()).padStart(2, '0')}:${String(d0.getMinutes()).padStart(2, '0')}`, mov: Math.round(r.mov), tt: r.pts.length ? r.pts[r.pts.length - 1][2] : Math.round(r.mov), vm: Math.round(r.m / Math.max(1, r.mov) * 36) / 10, vx: Math.round(r.vmax * 10) / 10, up: Math.round(r.up), kc: Math.round(r.kcal) };
     const z = Gps.empacar(r); let ok = pone(KR + id, z); while (!ok) { const v = Object.keys(localStorage).filter(k => k.startsWith(KR)).sort()[0]; if (!v) break; localStorage.removeItem(v); ok = pone(KR + id, z); }
-    if (T) { if (log.ok && log.ses === 'trote' && log.nv === S.trote.n) S.trote.h++; lazoN = G.vu ? null : Gps.lazo(r.pts); }
-    S.logs.push(log); S.logs.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id); guardar(); olvida(); suelta(); son.fin(); reciente = id; if (location.hash === '#/salida/' + id) render(); else location.hash = '#/salida/' + id;
+    if (T) { if (log.ok && !G.duo && log.ses === 'trote' && log.nv === S.trote.n) S.trote.h++; lazoN = G.vu ? null : Gps.lazo(r.pts); }
+    if (G.duo) log.duo = 1; S.logs.push(log); S.logs.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id); guardar(); olvida(); suelta(); son.fin(); reciente = id; if (location.hash === '#/salida/' + id) render(); else location.hash = '#/salida/' + id;
   }
   let reciente = null, proxRuta = null, lazoN = null;
 
@@ -1823,14 +1925,14 @@ const Salida = (() => {
   function marcas(l) { if (l.k === 'trote') return marcasT(l); const o = [], a = conGps().filter(x => x.id !== l.id); if (!a.length) return ['Tu primera salida registrada']; if (l.km > Math.max(...a.map(x => x.km))) o.push('Tu salida más larga'); const b = a.filter(x => x.km >= 5); if (l.km >= 5 && b.length && l.vm > Math.max(...b.map(x => x.vm))) o.push('Tu mejor promedio en más de 5 km'); if (l.up > 60 && l.up > Math.max(...a.map(x => x.up || 0))) o.push('Tu mayor subida'); return o; }
   V.salida = id => {
     const l = st().logs.find(x => x.id === +id); if (!l) { location.hash = '#/bici'; return ''; } const t = traza(l.id), nu = reciente === l.id, mk = nu ? marcas(l) : []; if (l.k === 'trote') return vTrote(l, t, nu, mk);
-    return marco('bici', cab(nu ? 'Buena salida' : l.n ? esc(l.n) : `Salida del ${corta(l.d)}`, 'bici') + `${mk.length ? `<p class="logro">${ic('ok')} ${mk.join('. ')}.</p>` : ''}${nu && l.d === hoy() ? App.x.siguiente() : ''}<div class="cols"><div>${t ? `<div class="mslot gr" id="slot"></div>` : ''}<dl class="cif"><div><dt>Kilómetros</dt><dd>${n2(l.km || 0)}</dd></div><div><dt>En movimiento</dt><dd>${hms(l.mov || l.min * 60)}</dd></div><div><dt>Promedio</dt><dd>${kph(l.vm || 0)} <small>km/h</small></dd></div><div><dt>Máxima</dt><dd>${kph(l.vx || 0)} <small>km/h</small></dd></div><div><dt>Subida</dt><dd>${l.up || 0} <small>m</small></dd></div><div><dt>Calorías</dt><dd>${l.kc || 0}</dd></div></dl><p class="nota">${App.x.DIAS[diaSem(l.d)]} ${corta(l.d)}${l.h ? `, partiste a las ${l.h}` : ''}. Tiempo total ${hms(l.tt || l.min * 60)}, con detenciones. Subida y calorías son aproximadas.</p>
+    return marco('bici', cab(nu ? 'Buena salida' : l.n ? esc(l.n) : `Salida del ${corta(l.d)}`, 'bici') + `${nu && l.duo ? Duo.logro() : ''}${mk.length ? `<p class="logro">${ic('ok')} ${mk.join('. ')}.</p>` : ''}${nu && l.d === hoy() ? App.x.siguiente() : ''}<div class="cols"><div>${t ? `<div class="mslot gr" id="slot"></div>` : ''}<dl class="cif"><div><dt>Kilómetros</dt><dd>${n2(l.km || 0)}</dd></div><div><dt>En movimiento</dt><dd>${hms(l.mov || l.min * 60)}</dd></div><div><dt>Promedio</dt><dd>${kph(l.vm || 0)} <small>km/h</small></dd></div><div><dt>Máxima</dt><dd>${kph(l.vx || 0)} <small>km/h</small></dd></div><div><dt>Subida</dt><dd>${l.up || 0} <small>m</small></dd></div><div><dt>Calorías</dt><dd>${l.kc || 0}</dd></div></dl><p class="nota">${App.x.DIAS[diaSem(l.d)]} ${corta(l.d)}${l.h ? `, partiste a las ${l.h}` : ''}. Tiempo total ${hms(l.tt || l.min * 60)}, con detenciones. Subida y calorías son aproximadas.</p>
     <h3 class="sep">¿Cómo se sintió?</h3>${seg('sRpe', [[3, 'Suave'], [5, 'Bien'], [8, 'Fuerte']], l.rpe).replace(/data-a="sRpe"/g, `data-a="sRpe" data-k="${l.id}"`)}</div><div>
     ${t && t.cortes.length ? `<h2>Cada kilómetro</h2>${parciales(t.cortes)}` : ''}${t && t.pts.some(p => p[3] != null) && l.km > .5 ? `<h2>Altura</h2>${altura(t)}` : ''}
     <div class="bots"><button class="btn" data-a="sComp" data-v="${l.id}">Compartir</button>${t ? `<button class="btn sec" data-a="sRep" data-v="${l.id}">Repetir la ruta</button>` : ''}</div>${t ? `<button class="lk" data-a="sGpx" data-v="${l.id}">Descargar archivo GPX</button><br>` : ''}<button class="lk rojo" data-a="sBorra" data-v="${l.id}">Borrar esta salida</button></div></div>`);
   };
   function vTrote(l, t, nu, mk) {
-    const S = st(), v = l.vt || [], mj = v.length ? Math.min(...v) : 0, sube = nu && l.ok && l.ses === 'trote' && S.trote.h >= 2 && S.trote.n === l.nv && S.trote.n < TROTE.length - 1 && l.rpe !== 8;
-    return marco('trote', cab(nu ? 'Buen trote' : `Trote del ${corta(l.d)}`, 'trote') + `${mk.length ? `<p class="logro">${ic('ok')} ${mk.join('. ')}.</p>` : ''}${nu && l.d === hoy() ? App.x.siguiente() : ''}<div class="cols"><div>${t ? `<div class="mslot gr" id="slot"></div>` : ''}<dl class="cif"><div><dt>Kilómetros</dt><dd>${n2(l.km || 0)}</dd></div><div><dt>En movimiento</dt><dd>${hms(l.mov || l.min * 60)}</dd></div><div><dt>Ritmo</dt><dd>${ritmo((l.km || 0) * 1000, l.mov || 0)} <small>por km</small></dd></div>${l.vu != null ? `<div><dt>Vueltas</dt><dd>${l.vu}</dd></div>` : ''}${mj ? `<div><dt>Mejor vuelta</dt><dd>${mmss(mj)}</dd></div>` : ''}<div><dt>Calorías</dt><dd>${l.kc || 0}</dd></div></dl><p class="nota">${l.bt === 'libre' ? 'Trote libre' : l.ses === 'cal' ? 'Trote suave' : `Nivel ${l.nv + 1}: ${TROTE[l.nv].n.toLowerCase()}`}${l.pz ? `, en ${esc(l.pz)}` : ''}. ${App.x.DIAS[diaSem(l.d)]} ${corta(l.d)}${l.h ? `, partiste a las ${l.h}` : ''}. Las calorías son aproximadas.</p>
+    const S = st(), v = l.vt || [], mj = v.length ? Math.min(...v) : 0, sube = nu && l.ok && !l.duo && l.ses === 'trote' && S.trote.h >= 2 && S.trote.n === l.nv && S.trote.n < TROTE.length - 1 && l.rpe !== 8;
+    return marco('trote', cab(nu ? 'Buen trote' : `Trote del ${corta(l.d)}`, 'trote') + `${nu && l.duo ? Duo.logro() : ''}${mk.length ? `<p class="logro">${ic('ok')} ${mk.join('. ')}.</p>` : ''}${nu && l.d === hoy() ? App.x.siguiente() : ''}<div class="cols"><div>${t ? `<div class="mslot gr" id="slot"></div>` : ''}<dl class="cif"><div><dt>Kilómetros</dt><dd>${n2(l.km || 0)}</dd></div><div><dt>En movimiento</dt><dd>${hms(l.mov || l.min * 60)}</dd></div><div><dt>Ritmo</dt><dd>${ritmo((l.km || 0) * 1000, l.mov || 0)} <small>por km</small></dd></div>${l.vu != null ? `<div><dt>Vueltas</dt><dd>${l.vu}</dd></div>` : ''}${mj ? `<div><dt>Mejor vuelta</dt><dd>${mmss(mj)}</dd></div>` : ''}<div><dt>Calorías</dt><dd>${l.kc || 0}</dd></div></dl><p class="nota">${l.bt === 'libre' ? 'Trote libre' : l.ses === 'cal' ? 'Trote suave' : l.duo ? 'Trote de a dos' : `Nivel ${l.nv + 1}: ${TROTE[l.nv].n.toLowerCase()}`}${l.pz ? `, en ${esc(l.pz)}` : ''}. ${App.x.DIAS[diaSem(l.d)]} ${corta(l.d)}${l.h ? `, partiste a las ${l.h}` : ''}. Las calorías son aproximadas.</p>
     <h3 class="sep">¿Cómo se sintió?</h3>${seg('sRpe', [[3, 'Suave'], [5, 'Bien'], [8, 'Muy fuerte']], l.rpe).replace(/data-a="sRpe"/g, `data-a="sRpe" data-k="${l.id}"`)}
     <div id="subeN">${sube ? `<div class="sube k-trote">${ic('sube')}<span>Completaste dos sesiones de este nivel. Sigue <b>${TROTE[l.nv + 1].n.toLowerCase()}</b>.</span><button class="btn chico k-trote" data-a="tSube">Subir</button></div>` : ''}</div></div><div>
     ${nu && lazoN && !S.plaza ? `<section class="uno k-trote"><h3>¿Es tu plaza?</h3><p>Diste una vuelta cerrada de unos ${Math.round(lazoN.m / 10) * 10} metros. Si la guardas, desde ahora la app cuenta cada vuelta.</p><div class="ens"><button class="btn chico k-trote" data-a="tLazo">Guardar como mi plaza</button></div></section>` : ''}
@@ -2198,6 +2300,88 @@ const Coach = (() => {
   // la versión corta elegida por cansancio dura solo ese día
   const alDia = () => { const S = st(); if (S.durR && S.durR.d !== hoy()) { S.dur = S.durR.v; delete S.durR; } };
   return { enHoy, consejos, veredicto, semana, meta, puntaje, ajuste, alDia, FOCO, get E() { return E; } };
+})();
+
+</script>
+<script>
+// De a dos: mientras el adulto entrena, un niño de 8 años hace su versión de cada ejercicio. También el trote y la bici.
+const Duo = (() => {
+  const { V, A, INP, esc, ic, hoy, sumar, lunesDe, marco, cab, seg, toast, decir, guardar, render, pl, animar, plan, sigue, sesDe, etapas } = App.x, st = () => App.S, D = Poses.D;
+  const TOPE = 2400; // metros por vez, para menores de 9 años
+  const veces = k => st().logs.filter(l => l.duo && (!k || l.k === k)).length;
+  let fecha = null; // el plan de otro día no cambia porque hoy sean dos
+  const en = (f, fn) => { const a = fecha; fecha = f; try { return fn(); } finally { fecha = a; } };
+  const on = (f = fecha || hoy()) => { const u = st().duo || {}; return u.d === f || !!u.s && u.x !== f; };
+  const nom = () => esc(st().duo.n || 'el niño'), Nom = () => { const n = nom(); return n[0].toUpperCase() + n.slice(1); };
+
+  // ---------- fuerza
+  const dosis = id => { const k = KID[id], [a, b] = k.r, n = veces('fuerza'); return Math.min(b, a + (k.t === 'seg' ? n : Math.floor(n / 2))); };
+  const cuanto = id => { const k = KID[id]; return `${dosis(id)}${k.t === 'seg' ? ' segundos' : ' repeticiones'}${k.lado === 1 ? ' por lado' : k.lado === 2 ? ', alternando' : ''}`; };
+  // un equivalente por familia, sin repetir dentro de la misma sesión mientras queden opciones
+  function mapa(l) {
+    const o = {}, us = new Set(), p = { ...st().duo.p }, facil = l.find(x => x.fam && x.ex === 'flex_pared'), fs = [...new Set(l.map(x => x.fam).filter(f => f && KF[f]))];
+    if (facil && !p[facil.fam]) p[facil.fam] = 'pared'; // si el adulto parte en la pared, el niño también
+    fs.forEach(f => { if (KF[f].includes(p[f])) { o[f] = p[f]; us.add(p[f]); } });
+    fs.forEach(f => { if (!o[f]) { o[f] = KF[f].find(k => !us.has(k)) || KF[f][0]; us.add(o[f]); } });
+    return o;
+  }
+  const linea = id => id ? `<small class="kl">${Nom()}: <b>${KID[id].n}</b>, ${cuanto(id)}</small>` : '';
+  const DESCANSA = 3; // desde la cuarta serie el niño descansa
+  function par(p, T) {
+    if (p.k === 'mov') return { igual: 1, id: p.ex, n: 'Lo mismo', d: 'Cada uno hasta donde llegue cómodo, sin rebotar.', fig: EX[p.ex].fig };
+    if (!p.fam) return null;
+    if (p.i >= DESCANSA) return { id: 'cuenta', n: 'Descansa y cuenta tus repeticiones', d: 'Ya hizo sus tres series. Ahora es el entrenador.' };
+    const id = mapa(T.q)[p.fam]; return id ? { id, fam: p.fam, n: KID[id].n, d: KID[id].d, dosis: cuanto(id), fig: KID[id].fig } : null;
+  }
+  const panel = (K, desc) => `<div class="kid"><p><span>${Nom()}</span> <b>${K.n}</b>${K.dosis ? `<em>${K.dosis}</em>` : ''}</p>${desc ? '' : `<small>${K.d}</small>`}${K.fam && KF[K.fam].length > 1 && !desc ? `<button class="lk" data-a="duoCambia" data-v="${K.fam}" data-k="${K.id}">${ic('vuelta')}Cambiar el suyo</button>` : ''}</div>`;
+  const cancha = (id, n) => `<div class="cancha nino" data-fig="${id}" data-nino="${esc(n)}"></div>`;
+  const dos = (a, K) => `<div class="duos">${a}${cancha(K.fig, K.n)}</div>`;
+  const voz = (p, T) => { const K = p.k === 'set' && par(p, T); return !K ? '' : `. ${st().duo.n || 'El niño'}, ${K.dosis ? `${K.n}, ${K.dosis}` : 'cuenta las repeticiones'}`; };
+  const mini = id => { const d = D[KID[id].fig]; return `<span class="mini">${Fig.svg(d, d.still || 0, '', 1)}</span>`; };
+  const fila = (id, x = '') => `<li><span class="fk">${mini(id)}<span><b>${KID[id].n}</b><small>${cuanto(id)}. ${KID[id].d}</small>${x}</span></span></li>`;
+  const ficha = f => `<section class="esc"><h2>Con un niño de 8 años</h2><ol class="lista">${KF[f].map(id => fila(id)).join('')}</ol></section>`;
+
+  // ---------- trote: tramos cortos con juegos, que se alargan con las salidas juntos
+  function guia(ses) {
+    if (ses === 'cal') return calTrote(0); if (ses !== 'trote') return planTrote(0);
+    const [t, c, n] = TROTE_DUO[Math.min(TROTE_DUO.length - 1, Math.floor(veces('trote') / 3))], g = [[3, 180]];
+    for (let i = 0; i < n; i++) g.push([5, t * 60, JUEGOS[i % JUEGOS.length]], [3, c * 60]);
+    return g.concat([[2, 120]]);
+  }
+  function notaTrote() {
+    const l = lunesDe(hoy()), n = st().logs.filter(x => x.duo && x.k === 'trote' && x.d >= l && x.d <= sumar(l, 6)).length;
+    return `<p class="nota">El ritmo lo pone ${nom()}. Si no puede conversar, caminen. La voz avisa al llegar a 2,4 km, el tope sugerido por vez para menores de 9 años.${n >= 3 ? ' <b>Esta semana ya trotaron tres veces juntos, que es el máximo. Hoy mejor un paseo en bici o caminar.</b>' : ''}</p>`;
+  }
+
+  // ---------- bici
+  const notaBici = () => st().bici === 'calle' ? `<p class="nota">Casco para los dos. ${Nom()} va adelante, donde lo veas, y paran cada vez que lo pida. Lleven agua.</p>`
+    : `<p class="nota">Mientras pedaleas, ${nom()} hace un circuito al lado tuyo: un minuto de ejercicio y uno de descanso, durante 12 minutos.</p><p class="nota">${CIRCUITO.map(k => KID[k].n).join(', ')}.</p>`;
+  function turno(t) {
+    const j = Math.floor(t / 60), k = CIRCUITO[j >> 1]; if (!k) return { id: 'fin', n: 'Terminó su circuito', d: 'Agua y descanso. Puede ir contándote los minutos.' };
+    if (j % 2) { const s = CIRCUITO[(j >> 1) + 1]; return { id: 'pausa' + j, n: 'Descansa un minuto', d: s ? `Después viene ${KID[s].n.toLowerCase()}.` : 'Fue el último.' }; }
+    return { id: k + j, n: KID[k].n, d: KID[k].d, dosis: KID[k].t === 'seg' ? 'un minuto, con pausas si las necesita' : 'un minuto, sin apuro', fig: KID[k].fig };
+  }
+  const vozTurno = t => { const K = turno(t); decir(`${st().duo.n || 'El niño'}, ${K.n}`); };
+
+  // ---------- pantallas
+  const quien = () => `<div class="quien"><span>Hoy entreno</span>${seg('duo', [['', 'Solo'], ['1', 'De a dos']], on(hoy()) ? '1' : '')}<a class="lk" href="#/duo">${on(hoy()) ? `Lo que hace ${nom()}` : 'Con un niño de 8 años'}${ic('ir')}</a></div>`;
+  const logro = () => `<section class="rev juntos"><h3>Entrenaron juntos</h3><p>${veces() === 1 ? 'Fue la primera vez de a dos.' : `Ya van ${veces()} veces de a dos.`} ${Nom()} también cumplió.</p></section>`;
+  const ZK = [['Pecho, hombros y brazos', ['rodillas', 'pared', 'oso', 'cangrejo', 'botellas', 'cielo']], ['Espalda', ['toalla', 'superman']], ['Abdomen', ['estatua', 'bicho', 'crunch', 'pelota', 'lado']], ['Piernas y equilibrio', ['sentadilla', 'gigante', 'rana', 'puente', 'puntas', 'flamenco']], ['Resistencia', ['tijera', 'escalador']]];
+  V.duo = () => {
+    const S = st(), f = hoy(), fz = etapas(f).find(e => e.k === 'fuerza'), si = on(f), m = fz && mapa(plan(fz.id).flat()), u = (t, h) => `<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
+    return marco('ejercicios', cab('Entrenar de a dos', 'ejercicios', '', { f: 'trote', r: 'mov', sub: 'Mientras haces tu ejercicio, un niño de 8 años hace el suyo, a su medida.' }) + `<div class="cols"><div>
+    <h2>Hoy</h2>${seg('duo', [['', 'Solo'], ['1', 'De a dos']], si ? '1' : '')}<p class="nota">${si ? 'Cada ejercicio de tu sesión muestra los dos, lado a lado. El trote y la bici también cambian.' : 'Actívalo cuando te acompañe. Tu plan sigue siendo el mismo.'}</p>${seg('duoS', [['', 'Solo cuando lo active'], ['1', 'Siempre']], S.duo.s ? '1' : '')}
+    <h2>Su nombre</h2><input class="txt" data-i="duoN" value="${esc(S.duo.n || '')}" maxlength="20" placeholder="Opcional" aria-label="Nombre del niño" autocomplete="off"><p class="nota">Así lo nombra la voz. Queda solo en este dispositivo.${veces() ? ` Han entrenado juntos ${pl(veces(), 'vez', 'veces')}.` : ''}</p>
+    ${m ? `<h2>Tu sesión de hoy, de a dos</h2><ol class="lista duol">${plan(fz.id).flat().map(x => `<li><span class="fk">${mini(m[x.fam])}<span><b>${KID[m[x.fam]].n}</b><small>${cuanto(m[x.fam])}</small><small>Mientras haces ${EX[x.ex].n.toLowerCase()}</small></span></span></li>`).join('')}</ol>` : ''}
+    <h2>Trote y bici</h2><p class="nota">Trotando, van juntos por tramos cortos con caminata y un juego distinto en cada uno.</p>${S.bici === 'calle' ? '<p class="nota">En bici, la salida se cambia por un paseo suave de 25 minutos.</p>' : `<p class="nota">En la bici estática, ${nom()} hace un circuito al lado tuyo durante 12 minutos.</p>`}
+    <h2>Para que salga bien</h2><ul class="regla"><li>Primero la técnica. Si se le deforma el movimiento, termina la serie.</li><li>Sin mochila cargada, sin barra y sin competir.</li><li>Dos o tres días de fuerza por semana, con un día de descanso entre medio.</li><li>Agua antes de partir y cada 20 minutos.</li><li>Si algo duele, paran los dos.</li><li>Con un problema del corazón, presión alta o epilepsia, primero su pediatra.</li></ul><p class="nota">Basado en ${u('la Academia Americana de Pediatría', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')} y ${u('Nationwide Children’s Hospital', 'https://www.nationwidechildrens.org/specialties/sports-medicine/sports-medicine-articles/tips-for-new-runners-how-much-is-too-much')}.</p></div>
+    <div>${ZK.map(([z, l]) => `<h2>${z}</h2><ol class="lista">${l.map(id => fila(id)).join('')}</ol>`).join('')}</div></div>`, 'p-duo');
+  };
+  A.duo = v => { const u = st().duo, h = hoy(); if (v) { u.d = h; delete u.x; } else { delete u.d; if (u.s) u.x = h; } guardar(); render(); toast(v ? 'Hoy entrenan de a dos' : 'Hoy entrenas solo'); };
+  A.duoS = v => { const u = st().duo; if (v) { u.s = 1; delete u.x; } else { delete u.s; delete u.x; } guardar(); render(); };
+  A.duoCambia = (f, el) => { const l = KF[f], u = st().duo; u.p = u.p || {}; u.p[f] = l[(l.indexOf(el.dataset.k) + 1) % l.length]; guardar(); App.repinta(); };
+  INP.duoN = el => { st().duo.n = el.value.trim(); guardar(); };
+  return { TOPE, on, en, veces, nom, mapa, linea, par, panel, dos, voz, ficha, guia, notaTrote, notaBici, turno, vozTurno, quien, logro };
 })();
 
 </script>
