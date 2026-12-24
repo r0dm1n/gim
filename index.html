@@ -231,6 +231,12 @@ input:not([type=file]),select{min-height:50px;border:1.5px solid var(--l2);borde
 @media(max-height:620px){.play .duos{min-height:120px;flex:1 1 22dvh}.pan:has(.kid){padding-top:12px}.pan:has(.kid) h1{font-size:1.6rem}.pan:has(.kid) .nn{font-size:3.2rem;line-height:1}.pan:has(.kid) .ng{margin:4px 0}.pan:has(.kid) .ng .icb{width:52px;height:52px}.pan:has(.kid) .ser,.kid small{display:none}.kid{margin:6px 0;padding:8px 12px}.kid .lk{min-height:34px;padding:0}.pan:has(.kid) .reloj{font-size:3.6rem;line-height:1}}
 @media (orientation:landscape) and (max-height:480px){.pan:has(.kid){padding-top:58px}.pan:has(.kid) .sub{display:none}.pan:has(.kid) .kid .lk{display:none}}
 
+/* cuerpo en 3D */
+.mini img{width:100%;height:100%;display:block;object-fit:cover}.cancha canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.cancha{touch-action:pan-y;-webkit-user-select:none;user-select:none}.cancha.cargando svg{opacity:0}.cancha.en3{cursor:grab}.cancha.en3:active{cursor:grabbing}
+.arr{position:absolute;top:0;left:0;width:0;height:0;visibility:hidden}.play .arr{height:calc(60px + var(--st))}
+.gira{position:absolute;left:12px;bottom:10px;padding:6px 12px;border-radius:99px;background:rgba(21,35,59,.82);color:#fff;font-size:.86rem;font-weight:600;pointer-events:none}
+.esp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(3px)}.play .esp{inset:calc(60px + var(--st)) 0 0;height:calc(100% - 60px - var(--st))}
+
 </style>
 </head>
 <body>
@@ -433,20 +439,19 @@ const Fig = (() => {
   function tick(now) {
     live.forEach(o => {
       if (!o.el.isConnected) { live.delete(o); return; }
-      if (o.paused || document.hidden) { o.last = now; return; }
+      if (o.paused || document.hidden) { o.last = now; if (o.pinta && !document.hidden) o.pinta(o.sec); return; }
       o.sec += Math.min(.1, (now - (o.last || now)) / 1000) * o.speed; o.last = now;
-      o.g.innerHTML = frame(o.def, o.sec, o.nino);
+      if (o.pinta) o.pinta(o.sec); else o.g.innerHTML = frame(o.def, o.sec, o.nino);
     });
     raf = live.size ? requestAnimationFrame(tick) : 0;
   }
   function play(el, def, opt = {}) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.innerHTML = svg(def, def.still || 0, '', opt.nino);
-    const o = { el, def, nino: opt.nino, g: el.querySelector('.fig-b'), sec: def.still || 0, speed: opt.speed || 1, paused: still || !!opt.paused };
-    live.add(o); if (!raf) raf = requestAnimationFrame(tick);
+    const o = { el, def, nino: opt.nino, plano() { el.innerHTML = svg(def, def.still || 0, '', opt.nino); this.g = el.querySelector('.fig-b'); }, sec: def.still || 0, speed: opt.speed || 1, paused: still || !!opt.paused };
+    o.plano(); live.add(o); if (!raf) raf = requestAnimationFrame(tick);
     return o;
   }
-  return { L, C, fill, frame, svg, play, S, K, add, viewBox, mix2 };
+  return { L, C, fill, frame, svg, play, S, K, add, viewBox, mix2, poseAt, ik, unit };
 })();
 if (typeof module !== 'undefined') module.exports = Fig;
 
@@ -1200,6 +1205,55 @@ if (typeof module !== 'undefined') module.exports = Mapa;
 
 </script>
 <script>
+// Muestra las figuras con el cuerpo en 3D. Si el teléfono no puede, o mientras no haya cargado, queda el dibujo de siempre.
+const Tres = (() => {
+  'use strict';
+  const vivos = new Set(); let motor = null, listo = null, muerto = false, escala = 1, lento = 0;
+  const puede = (() => { let r; return () => { if (r == null) try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); r = !!g; if (g) { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) { r = false; } return r && !muerto; }; })();
+  const guion = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const cuerpos = {};
+  function carga(quien) {
+    listo = listo || guion('cuerpo3d.js').then(() => { motor = new Cuerpo3D(); motor.r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); muerto = true; vivos.forEach(vuelve); }); });
+    return cuerpos[quien] = cuerpos[quien] || listo.then(() => motor.carga(quien, quien + '.glb'));
+  }
+  // deja el dibujo plano en su lugar
+  function vuelve(o) { vivos.delete(o); o.pinta = null; o.el.classList.remove('en3', 'cargando'); o.plano(); }
+  function mide(o) {
+    const d = Math.min(window.devicePixelRatio || 1, 2) * escala, w = Math.round(o.el.clientWidth * d), h = Math.round(o.el.clientHeight * d); if (!w || !h) return false;
+    if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; o.sucio = true; } const a = o.el.querySelector('.arr'); o.arr = a ? Math.round(a.offsetHeight * d) : 0; return true;
+  }
+  function poner(o, id, quien, musculos) {
+    if (!puede()) return; const el = o.el; el.classList.add('cargando'); el.insertAdjacentHTML('beforeend', `<img class="esp" src="mini/${quien === 'nino' ? 'n-' : ''}${id}.webp" alt="">`);
+    const falla = () => { if (o.el.isConnected) vuelve(o); };
+    carga(quien).then(() => {
+      if (muerto) return falla(); if (!el.isConnected) return;
+      const cv = document.createElement('canvas'), cx = cv.getContext('2d'), fondo = getComputedStyle(el).backgroundColor; Object.assign(o, { cv, giro: 0, sucio: true, ve: true });
+      el.replaceChildren(cv, Object.assign(document.createElement('i'), { className: 'arr' })); el.classList.remove('cargando'); el.classList.add('en3');
+      if (el.classList.contains('gr') && !visto()) { const p = document.createElement('span'); p.className = 'gira'; p.textContent = 'Arrastra para girar'; el.append(p); }
+      const ob = new IntersectionObserver(x => { o.ve = x[x.length - 1].isIntersecting; }, { rootMargin: '80px' }); ob.observe(el);
+      let ult = -1, n = 0; o.pinta = sec => {
+        if (!o.ve || !mide(o) || (sec === ult && !o.sucio)) return; ult = sec; o.sucio = false; const t = performance.now();
+        try { cx.drawImage(motor.dibuja({ def: o.def, id, sec, quien, w: cv.width, h: cv.height, arr: o.arr, giro: o.giro, fondo, musculos }), 0, 0); } catch (e) { console.error(e); vuelve(o); return; }
+        // teléfonos lentos: menos puntos antes que saltos
+        const ms = performance.now() - t; if (++n > 8 && ms < 250) lento = lento * .92 + ms * .08; if (lento > 24 && escala > .6) { escala *= .85; lento = 0; }
+      };
+      gira(o); vivos.add(o); o.pinta(o.sec);
+    }).catch(falla);
+  }
+  const visto = () => { try { return localStorage.getItem('gim-gira'); } catch (e) { return 1; } };
+  function gira(o) {
+    const el = o.el; let x0 = null, g0 = 0;
+    el.addEventListener('pointerdown', e => { x0 = e.clientX; g0 = o.giro; o.movio = false; });
+    el.addEventListener('pointermove', e => { if (x0 == null || !o.pinta) return; const dx = e.clientX - x0; if (!o.movio && Math.abs(dx) < 8) return; if (!o.movio) { o.movio = true; try { el.setPointerCapture(e.pointerId); localStorage.setItem('gim-gira', 1); } catch (_) { /* sin captura igual gira */ } const p = el.querySelector('.gira'); if (p) p.remove(); } o.giro = g0 - dx * .6; o.sucio = true; });
+    ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, () => { x0 = null; }));
+  }
+  // se adelanta la carga cuando la página ya está tranquila
+  const adelanta = () => { if (puede()) carga('hombre').catch(() => {}); };
+  return { poner, adelanta, vivos, estado: () => ({ muerto, escala, motor: !!motor }) };
+})();
+
+</script>
+<script>
 // App: estado, pantallas y entrenamiento guiado.
 const App = (() => {
   const KEY = 'calistenia-v1', $ = s => document.querySelector(s);
@@ -1358,9 +1412,11 @@ const App = (() => {
   const fig = (id, cls = '') => `<div class="cancha ${cls} ${(D[id].vb || [0, 0, 120])[2] < 100 ? 'lo' : ''}" data-fig="${id}"></div>`;
   const FOTO = { ancha: ['ancha', '50% 50%'], cal: ['trote', '50% 64%'], trote: ['trote', '50% 64%'], tecnica: ['tecnica', '50% 50%'], bici: ['bici', '50% 52%'], tiron: ['tiron', '50% 56%'], empuje: ['empuje', '50% 78%'], torso: ['tiron', '50% 56%', 1], piernas: ['piernas', '50% 60%'], pesas: ['pesas', '50% 45%'], abs: ['abs', '50% 80%'], movilidad: ['movilidad', '50% 75%'], descanso: ['movilidad', '50% 75%'] };
   const foto = id => { const [n, p, espejo] = FOTO[id] || FOTO.bici; return `<img src="foto/${n}.webp" alt="" width="900" height="1203" decoding="async" style="object-position:${p}${espejo ? ';transform:scaleX(-1)' : ''}">`; };
-  const mini = id => { const d = D[id]; return `<span class="mini">${Fig.svg(d, d.still || 0)}</span>`; };
+  // la miniatura es una foto de la figura en 3D; si falta, el dibujo plano
+  const mini = (id, nn) => `<span class="mini"><img src="mini/${nn ? 'n-' : ''}${id}.webp" alt="" width="184" height="124" loading="lazy" decoding="async" data-m="${id}"${nn ? ' data-n' : ''}></span>`;
+  document.addEventListener('error', e => { const t = e.target; if (t.dataset && t.dataset.m && t.parentNode) t.parentNode.innerHTML = Fig.svg(D[t.dataset.m], D[t.dataset.m].still || 0, '', t.dataset.n != null ? 1 : 0); }, true);
   const bicFig = () => S.bici === 'calle' ? 'bici_calle' : 'bici_fija';
-  function animar(root = document) { root.querySelectorAll('[data-fig]').forEach(el => { if (el._f) return; const nn = el.dataset.nino != null, o = Fig.play(el, D[el.dataset.fig], { nino: nn }); el._f = o; el.setAttribute('role', 'img'); el.setAttribute('aria-label', nn ? 'Demostración para el niño: ' + el.dataset.nino : EX[el.dataset.fig] ? 'Demostración: ' + EX[el.dataset.fig].n : 'Bicicleta'); el.addEventListener('click', () => { o.paused = !o.paused; }); }); }
+  function animar(root = document) { root.querySelectorAll('[data-fig]').forEach(el => { if (el._f) return; const nn = el.dataset.nino != null, o = Fig.play(el, D[el.dataset.fig], { nino: nn }); el._f = o; Tres.poner(o, el.dataset.fig, nn ? 'nino' : 'hombre', nn ? [] : (EX[el.dataset.fig] || { mus: ['cuadriceps', 'gluteo'] }).mus); el.setAttribute('role', 'img'); el.setAttribute('aria-label', nn ? 'Demostración para el niño: ' + el.dataset.nino : EX[el.dataset.fig] ? 'Demostración: ' + EX[el.dataset.fig].n : 'Bicicleta'); el.addEventListener('click', () => { if (o.movio) { o.movio = false; return; } o.paused = !o.paused; }); }); }
   const seg = (act, ops, v) => `<div class="seg" role="group">${ops.map(([k, t]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${String(k) === String(v)}">${t}</button>`).join('')}</div>`;
   let tt; function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2800); }
   let antesFoco = null;
@@ -1756,7 +1812,7 @@ const App = (() => {
     document.addEventListener('input', e => { const f = INP[e.target.dataset && e.target.dataset.i]; if (f) f(e.target); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#hoja')) cerrarHoja(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-a]')) { e.preventDefault(); A[e.target.dataset.a](e.target.dataset.v, e.target); } if (e.key === 'Tab' && $('#hoja')) { const q = [...$('#hoja').querySelectorAll('button,input,a,select')], a = document.activeElement; if (e.shiftKey && (a === q[0] || !a.closest('#hoja'))) { e.preventDefault(); q[q.length - 1].focus(); } else if (!e.shiftKey && a === q[q.length - 1]) { e.preventDefault(); q[0].focus(); } } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (T) persistir(); } else { if (T || B) despierta(true); else if (S.listo && !$('#hoja') && diaPintado !== hoy()) { diaPintado = hoy(); render(); } } });
-    addEventListener('hashchange', () => { cerrarHoja(); render(); }); render();
+    addEventListener('hashchange', () => { cerrarHoja(); render(); }); render(); setTimeout(Tres.adelanta, 2500);
   }
   let diaPintado = hoy();
   // lo que usan los otros módulos
@@ -2337,7 +2393,7 @@ const Duo = (() => {
   const cancha = (id, n) => `<div class="cancha nino" data-fig="${id}" data-nino="${esc(n)}"></div>`;
   const dos = (a, K) => `<div class="duos">${a}${cancha(K.fig, K.n)}</div>`;
   const voz = (p, T) => { const K = p.k === 'set' && par(p, T); return !K ? '' : `. ${st().duo.n || 'El niño'}, ${K.dosis ? `${K.n}, ${K.dosis}` : 'cuenta las repeticiones'}`; };
-  const mini = id => { const d = D[KID[id].fig]; return `<span class="mini">${Fig.svg(d, d.still || 0, '', 1)}</span>`; };
+  const mini = id => App.x.mini(KID[id].fig, 1);
   const fila = (id, x = '') => `<li><span class="fk">${mini(id)}<span><b>${KID[id].n}</b><small>${cuanto(id)}. ${KID[id].d}</small>${x}</span></span></li>`;
   const ficha = f => `<section class="esc"><h2>Con un niño de 8 años</h2><ol class="lista">${KF[f].map(id => fila(id)).join('')}</ol></section>`;
 
