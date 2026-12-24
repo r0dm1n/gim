@@ -1254,6 +1254,117 @@ const Tres = (() => {
 
 </script>
 <script>
+// Guarda el avance también en internet y lo junta con el de los otros aparatos. Es el mismo archivo en Gim, Ajedrez y DJ.
+// El aparato siempre tiene su copia y la app funciona igual sin señal; lo pendiente sube cuando vuelve internet.
+const Nube = (() => {
+  const API = 'https://progreso-apps.muralaceriaconox.workers.dev', KT = 'nube-permiso';
+  let o = null, N = null, corre = null, otra = false, reloj = 0, error = '';
+  const lee = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const pone = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } };
+  const saca = k => { try { localStorage.removeItem(k); } catch (_) {} };
+  const kn = () => 'nube-' + o.app, texto = () => `{"rev":${N.rev},"ok":${N.ok},"base":${JSON.stringify(N.base)}}`;
+  const unida = () => !!lee(KT);
+
+  // ---------- comparar y juntar
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  function igual(a, b) {
+    if (a === b) return true; if (a == null || b == null || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => igual(x, b[i]));
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => igual(a[k], b[k]));
+  }
+  // b: lo último que los dos conocían; l: este aparato; r: internet. Lo que cambió en un solo lado vale; si cambió en los dos decide la regla:
+  // 'max' el mayor, 'suma' se suman los avances, 'conjunto' la unión, 'entero' no se mezcla por partes, {id, orden} una lista de fichas.
+  // pr: primera vez que se junta este aparato, sin nada conocido en común; en la duda manda lo de internet
+  function une(b, l, r, g, pr) {
+    if (igual(l, b)) return r === undefined || !igual(l, r) ? r : l; if (igual(r, b)) return l;
+    if (igual(l, r) && !(g === 'suma' && !pr)) return l; if (l === undefined) return r; if (r === undefined) return l;
+    if (typeof l === 'number' && typeof r === 'number') { if (g === 'max' || g === 'suma' && pr) return Math.max(l, r); if (g === 'suma') return Math.max(0, l + r - (b || 0)); }
+    if (Array.isArray(l) && Array.isArray(r) && g && g !== 'entero') {
+      const id = g.id || (x => x), m = a => new Map((Array.isArray(a) ? a : []).map(x => [id(x), x])), B = m(b), L = m(l), R = m(r), s = [];
+      new Set([...R.keys(), ...L.keys()]).forEach(k => { const v = une(B.get(k), L.get(k), R.get(k), null, pr); if (v !== undefined) s.push(v); });
+      return g.orden ? s.sort(g.orden) : s;
+    }
+    if (g !== 'entero' && obj(l) && obj(r)) { const s = {}, c = obj(b) ? b : {}; new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => { const v = une(c[k], l[k], r[k], g, pr); if (v !== undefined) s[k] = v; }); return s; }
+    return pr ? r : l;
+  }
+  function junta(b, l, r, pr) {
+    const s = {}; new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => { const v = une(b[k], l[k], r[k], o.reglas[k], pr); if (v !== undefined) s[k] = v; });
+    if (o.ajusta) o.ajusta(s, b, l, r); return s;
+  }
+
+  // ---------- hablar con internet. Todo va por POST para que ninguna copia guardada responda en su lugar
+  async function pide(ruta, c) {
+    const x = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + lee(KT) }, body: JSON.stringify(c), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+    if (x.status === 401) { saca(KT); throw Error('permiso'); } if (!x.ok) throw Error('red'); return x.json();
+  }
+  const mio = () => { const s = { ...o.estado() }; (o.aparte || []).forEach(k => delete s[k]); return s; };
+  // cambia el estado de la app por dentro, sin reemplazarlo, y deja escrito junto a él lo último conocido
+  function aplica(m) {
+    const S = o.estado(), ap = o.aparte || []; Object.keys(S).forEach(k => { if (!(k in m) && !ap.includes(k)) delete S[k]; }); Object.entries(m).forEach(([k, v]) => { if (!ap.includes(k)) S[k] = v; }); return o.escribe();
+  }
+  async function vuelta() {
+    for (let i = 0; i < 5; i++) {
+      const x = await pide('/leer', { app: o.app, rev: N.base ? N.rev : -1 }), hay = x.igual || x.datos, crudo = x.igual ? N.base : hay ? JSON.parse(x.datos) : null;
+      const l = mio(), pr = !N.base, sirve = !o.sirve || o.sirve(l); let m = l;
+      if (hay) {
+        const arma = d => o.normal ? o.normal(JSON.parse(JSON.stringify(d))) : JSON.parse(JSON.stringify(d)), r = arma(crudo); (o.aparte || []).forEach(k => delete r[k]);
+        m = pr && !sirve ? r : junta(pr ? JSON.parse(JSON.stringify(o.nuevo())) : arma(N.base), l, r, pr);
+        if (!igual(m, l)) { if (!aplica(m)) throw Error('lleno'); if (o.pinta) o.pinta(); m = mio(); }
+        N.base = crudo; N.rev = x.rev; pone(kn(), texto());
+      } else { if (!sirve) return; N.base = null; N.rev = 0; }
+      if (!hay || !igual(m, crudo)) {
+        const t = JSON.stringify(m), y = await pide('/guardar', { app: o.app, rev: N.rev, datos: t }); if (!y.ok) continue;
+        N.base = JSON.parse(t); N.rev = y.rev;
+      }
+      N.ok = Date.now(); pone(kn(), texto()); if (o.luego) await o.luego(pide); return;
+    }
+    throw Error('red');
+  }
+  function sube() {
+    if (!o || !unida()) return Promise.resolve(false); clearTimeout(reloj); if (corre) { otra = true; return corre; }
+    corre = vuelta().then(() => { error = ''; return true; }, e => { error = ['permiso', 'lleno'].includes(e.message) ? e.message : 'red'; return false; }).then(ok => { corre = null; if (o.avisa) o.avisa(); if (otra) { otra = false; reloj = setTimeout(sube, 300); } return ok; });
+    return corre;
+  }
+  // la app avisa cada vez que guarda. Si otra pestaña dejó escrito algo distinto, se vuelve a dejar lo que corresponde a este estado
+  function toca() { if (!o || !unida()) return; const e = lee(kn()); if (N.base ? !e || !e.startsWith(`{"rev":${N.rev},`) : e) N.base ? pone(kn(), texto()) : saca(kn()); clearTimeout(reloj); reloj = setTimeout(sube, 1500); }
+
+  async function entra(clave) {
+    let x; try { x = await fetch(API + '/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clave }) }); } catch (_) { return 'No hay conexión. Prueba de nuevo con internet.'; }
+    if (x.status === 403) return 'Esa no es la clave. Revísala y prueba de nuevo.'; if (x.status === 429) return 'Van muchos intentos. Espera 15 minutos.'; if (!x.ok) return 'No se pudo conectar. Prueba de nuevo en un rato.';
+    if (!pone(KT, (await x.json()).permiso)) return 'Este navegador no deja guardar datos. Sal del modo privado.';
+    return await sube() ? '' : 'La clave está bien, pero no se pudo guardar todavía. Se intenta solo en un rato.';
+  }
+  function sale() { saca(KT); saca(kn()); N = { rev: 0, ok: 0, base: null }; error = ''; clearTimeout(reloj); }
+
+  // se llama antes de que la app lea su avance
+  function parte(op) {
+    o = op; N = { rev: 0, ok: 0, base: null };
+    // si el avance de este aparato no está o no se puede leer, no hay nada en común: así un aparato vacío nunca borra lo de internet
+    try { const d = JSON.parse(lee(o.clave)), n = JSON.parse(lee(kn())); if (obj(d) && n && obj(n.base)) N = n; } catch (_) {}
+    const h = /^#clave=(.+)$/.exec(location.hash); if (h) { history.replaceState(null, '', location.pathname + location.search); }
+    setTimeout(() => h ? entra(decodeURIComponent(h[1])).then(e => { if (o.dice) o.dice(e || 'Listo. Tu avance queda guardado en internet.'); if (o.avisa) o.avisa(); }) : sube(), 50);
+    addEventListener('online', sube); document.addEventListener('visibilitychange', sube); setInterval(() => { if (!document.hidden) sube(); }, 180000);
+  }
+  const hora = t => { const d = new Date(t), h = d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }); return d.toDateString() === new Date().toDateString() ? `hoy a las ${h}` : `el ${d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })} a las ${h}`; };
+  const cuenta = () => !unida() ? error === 'permiso' ? 'La clave cambió. Escríbela de nuevo.' : '' : error === 'lleno' ? 'Este aparato no tiene espacio para guardar.' : error ? `Sin conexión. Lo nuevo sube solo cuando vuelva internet.${N.ok ? ` Última vez: ${hora(N.ok)}.` : ''}` : N.ok ? `Guardado en internet ${hora(N.ok)}.` : 'Guardando…';
+  return { parte, toca, sube, entra, sale, unida, cuenta, pide, _: { une, igual } };
+})();
+
+</script>
+<script>
+// Instalar la página como aplicación, con su ícono y su ventana propia. Es el mismo archivo en Gim, Ajedrez y DJ.
+const Instalar = (() => {
+  let ev = null, avisa = () => {};
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; avisa(); });
+  addEventListener('appinstalled', () => { ev = null; avisa(); });
+  const puesta = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = () => /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const como = () => ios() ? 'Toca Compartir y elige Agregar a pantalla de inicio.' : 'En Chrome, toca el ícono de instalar al final de la barra de dirección, o abre el menú de tres puntos y elige Instalar.';
+  return { puesta, como, puede: () => !!ev, pide: async () => { const e = ev; ev = null; if (e) { e.prompt(); await e.userChoice.catch(() => {}); } avisa(); }, cuando: f => { avisa = f; } };
+})();
+
+</script>
+<script>
 // App: estado, pantallas y entrenamiento guiado.
 const App = (() => {
   const KEY = 'calistenia-v1', $ = s => document.querySelector(s);
@@ -1284,7 +1395,7 @@ const App = (() => {
   const celular = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   // en el celular la semana 1 parte el día en que se abre la app; en otro equipo, con el primer entrenamiento. Si cae después del martes, dura hasta el domingo de la semana siguiente
   function verInicio() {
-    if (!S.listo) return; if (!S.logs.length && !celular()) { S.inicio = null; return; } if (S.inicio) return;
+    if (!S.listo) return; if (!S.logs.length && !celular()) { if (!Nube.unida()) S.inicio = null; return; } if (S.inicio) return;
     const d = S.logs.reduce((a, l) => l.d < a ? l.d : a, S.logs.length ? S.logs[0].d : hoy()); S.inicio = d; S.base = { lunes: diaSem(d) < 2 ? lunesDe(d) : sumar(lunesDe(d), 7), sem: S.base.sem };
   }
   // lo que guardaron versiones anteriores sigue sirviendo
@@ -1298,7 +1409,22 @@ const App = (() => {
     const nv = { fondos_dobladas: 'cerrada_rod', fondos_estiradas: 'tri_mesa', fondos_elevados: 'cerrada', fondos_mochila: 'cerrada' }; if (nv[s.pasos.triceps]) s.pasos.triceps = nv[s.pasos.triceps]; (s.evals || []).forEach(e => { if (e.aj && nv[e.aj.triceps]) e.aj.triceps = nv[e.aj.triceps]; });
     if (!s.duo) s.duo = {}; return s; }
   let avisoGuardar = false;
-  const guardar = () => { verInicio(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { if (!avisoGuardar) { avisoGuardar = true; toast('No se pudo guardar. Libera espacio o sal del modo privado.'); } } };
+  const escribe = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (_) { return false; } };
+  const guardar = () => { verInicio(); if (escribe()) Nube.toca(); else { if (!avisoGuardar) { avisoGuardar = true; toast('No se pudo guardar. Libera espacio o sal del modo privado.'); } } };
+
+  // ---------- el avance también en internet, igual en todos los aparatos (nube.js)
+  const porFecha = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.id || 0) - (b.id || 0), porDia = { id: x => x.d, orden: (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0 };
+  const quieto = () => !T && !B && !$('#hoja') && !['listo', 'salir', 'trotar', 'mapa', 'plaza', 'test', 'entrenar', 'pedalear'].includes(location.hash.replace(/^#\/?/, '').split('/')[0]) && !(document.activeElement && document.activeElement.matches('input,select,textarea'));
+  const NUBE = {
+    app: 'gim', clave: KEY, estado: () => S, escribe, nuevo: NUEVO, sirve: s => s.listo, normal: r => ponAlDia(Object.assign(NUEVO(), r), r), aparte: ['curso', 'testC', 'gps', 'copia', 'aire'],
+    reglas: { logs: { id: l => l.id, orden: porFecha }, med: porDia, evals: porDia, tests: { id: t => `${t.id} ${t.d} ${t.v}`, orden: porDia.orden }, rutas: { id: r => r.id, orden: (a, b) => b.id - a.id }, mol: 'conjunto', trote: 'entero', plaza: 'entero' },
+    // el día en que partió el plan y su semana van juntos; si dos aparatos partieron por separado, vale el que partió antes
+    ajusta: (m, b, l, r) => { const par = x => JSON.stringify([x.inicio || null, x.base]), L = par(l), R = par(r), B0 = par(b), q = L === R || R === B0 ? l : L === B0 ? r : !r.inicio ? l : !l.inicio || r.inicio <= l.inicio ? r : l; m.inicio = q.inicio || null; m.base = q.base; },
+    pinta: () => { if (quieto()) render(); }, avisa: () => { const e = $('#nube'); if (e && !(document.activeElement && document.activeElement.id === 'nk')) e.innerHTML = nubeH(); }, dice: t => { toast(t); if (quieto()) render(); }, luego: pide => Salida.sube(pide),
+  };
+  const instH = () => Instalar.puede() ? `<p class="nota">Queda con su ícono y se abre en su propia ventana, como cualquier programa.</p><button class="btn sec gr" data-a="instala">Instalar en este equipo</button>` : `<p class="nota">${Instalar.como()} Queda con su ícono y se abre en su propia ventana.</p>`;
+  const claveH = () => `<label class="cam">Tu clave<input class="txt" id="nk" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></label><p class="err" id="ne" role="alert"></p><button class="btn gr" data-a="nubeEntra">Conectar este aparato</button>`;
+  const nubeH = () => Nube.unida() ? `<p class="nota" role="status">${Nube.cuenta()} Sesiones, medidas y recorridos se ven igual en cada aparato donde pongas tu clave.</p><div class="bots"><button class="btn sec" data-a="nubeYa">Guardar ahora</button><button class="btn sec" data-a="nubeSale">Desconectar</button></div>` : `<p class="nota">${Nube.cuenta() || 'Hoy tu avance está solo en este aparato. Escribe tu clave una vez y queda también en internet.'}</p>${claveH()}`;
 
   // ---------- plan
   function semanaPlan(ref = hoy()) {
@@ -1559,7 +1685,9 @@ const App = (() => {
     <h2>Molestias</h2>${Object.entries(MOLESTIA).map(([k, m]) => chk('mol', k, S.mol.includes(k), m.n, S.mol.includes(k) ? m.tip : '')).join('')}
     <h2>Avisos</h2>${chk('cfg', 'sonido', S.cfg.sonido, 'Sonidos', 'En iPhone, quita el modo silencio para oírlos.')}${chk('cfg', 'voz', S.cfg.voz, 'Voz que anuncia cada ejercicio', 'Sirve para la bici, sin mirar la pantalla.')}
     <h2>Tu nombre</h2><input class="txt" data-i="nombre" value="${esc(S.nombre)}" maxlength="30" aria-label="Tu nombre" autocomplete="given-name">
-    <h2>Respaldo</h2><p class="nota">Tu avance se guarda solo en este dispositivo. Guarda una copia de vez en cuando, o úsala para pasarlo a otro.</p><div class="bots"><button class="btn sec" data-a="exportar">Guardar copia</button><label class="btn sec">Cargar copia<input type="file" accept=".json,application/json" data-c="importar" hidden></label></div>
+    <h2>Tu avance en internet</h2><div id="nube">${nubeH()}</div>
+    ${Instalar.puesta() ? '' : `<h2>Tenerla como aplicación</h2><div id="inst">${instH()}</div>`}
+    <h2>Copia en un archivo</h2><p class="nota">Por si quieres tener tu avance también en un archivo tuyo.</p><div class="bots"><button class="btn sec" data-a="exportar">Guardar copia</button><label class="btn sec">Cargar copia<input type="file" accept=".json,application/json" data-c="importar" hidden></label></div>
     ${leerAntes() ? `<button class="lk" data-a="recuperar">Recuperar mi avance anterior</button>` : ''}<button class="lk" data-a="reiniciar">Reiniciar el plan desde cero</button>
     <button class="lk rojo" data-a="borrar">Borrar todo y empezar de nuevo</button></div></div>`);
   };
@@ -1568,7 +1696,7 @@ const App = (() => {
   let ob = { i: 0 };
   V.bienvenida = () => {
     const pr = PREG.filter(p => !p.need || S.eq[p.need]); const P = [
-      () => `<div class="obf"><img src="foto/ancha.webp" alt=""></div><div class="obt"><h1>Trota, fortalece y pedalea</h1><p>12 semanas para fortalecer pecho, espalda, brazos y abdomen, con trote en tu plaza y bici para quemar grasa. El GPS cuenta tus kilómetros y tus vueltas, y un entrenador ajusta el plan. Son cuatro preguntas y un test.</p><p class="nota">Si tienes un problema del corazón, presión alta sin controlar o una lesión reciente, habla con tu médico antes de empezar.</p></div>`,
+      () => `<div class="obf"><img src="foto/ancha.webp" alt=""></div><div class="obt"><h1>Trota, fortalece y pedalea</h1><p>12 semanas para fortalecer pecho, espalda, brazos y abdomen, con trote en tu plaza y bici para quemar grasa. El GPS cuenta tus kilómetros y tus vueltas, y un entrenador ajusta el plan. Son cuatro preguntas y un test.</p><p class="nota">Si tienes un problema del corazón, presión alta sin controlar o una lesión reciente, habla con tu médico antes de empezar.</p>${Nube.unida() ? '' : '<button class="lk" data-a="nubeHoja">Ya tengo mi avance guardado</button>'}</div>`,
       () => `<div class="obt"><h1>¿Qué tienes en casa?</h1><p>Todo el plan funciona con lo que marques.</p>${Object.entries(NEED).map(([k, t]) => `<button class="chk" data-a="eq" data-v="${k}" role="switch" aria-checked="${!!S.eq[k]}"><span><b>${t}</b></span><i></i></button>`).join('')}<h3>Tu bici</h3>${seg('bici', [['fija', 'Estática'], ['calle', 'De calle']], S.bici)}</div>`,
       () => `<div class="obt"><h1>¿De dónde partes?</h1><p>Responde a ojo. Si algo queda fácil o difícil, se cambia en un toque.</p>${pr.map(p => `<fieldset><legend>${p.q}</legend><div class="chips">${p.o.map((o, k) => `<button data-a="resp" data-k="${p.id}" data-v="${k}" aria-pressed="${S.resp[p.id] === k}">${o}</button>`).join('')}</div></fieldset>`).join('')}</div>`,
       () => `<div class="obt"><h1>¿Alguna molestia?</h1><p>Partimos un peldaño más abajo en lo que cargue esa zona. Si no tienes ninguna, sigue.</p>${Object.entries(MOLESTIA).map(([k, m]) => `<button class="chk" data-a="mol" data-v="${k}" role="switch" aria-checked="${S.mol.includes(k)}"><span><b>${m.n}</b>${S.mol.includes(k) ? `<small>${m.tip}</small>` : ''}</span><i></i></button>`).join('')}</div>`,
@@ -1756,8 +1884,13 @@ const App = (() => {
     descarta: () => { S.curso = null; guardar(); cerrarHoja(); salirYa(); },
     biciOn: () => { abrirAudio(); B.on = !B.on; B.ult = Date.now(); if (B.on && B.j < 0) latBici(); pintarBici(); }, finBici: () => finBici(),
     exportar: async () => { S.copia = hoy(); guardar(); const t = JSON.stringify({ ...S, trazas: Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith(Salida.KR)).map(k => [k.slice(Salida.KR.length), JSON.parse(localStorage.getItem(k))])) }), n = `gim-${hoy()}.json`; try { const f = new File([t], n, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /iP(hone|ad|od)|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Copia guardada en tus descargas'); },
-    borrar: () => hoja(`<h2>¿Borrar todo?</h2><p>Se pierden tus entrenamientos, medidas y peldaños. No se puede deshacer.</p><div class="bots col"><button class="btn" data-a="cerrar">No, conservar</button><button class="lk rojo" data-a="borrarSi">Sí, borrar todo</button></div>`),
-    reiniciar: () => hoja(`<h2>¿Reiniciar desde cero?</h2><p>El plan, el historial, el test y las medidas vuelven a cero. Lo que llevas queda guardado en este dispositivo y puedes recuperarlo desde Ajustes${leerAntes() ? ', en lugar del avance anterior que tienes guardado' : ''}.</p><div class="bots col"><button class="btn" data-a="cerrar">No, seguir como estoy</button><button class="lk" data-a="reiniciarSi">Sí, reiniciar</button></div>`),
+    instala: () => Instalar.pide(),
+    nubeHoja: () => hoja(`<h2>Traer mi avance</h2><p>Escribe la clave que usas en tus otros aparatos.</p>${claveH()}`),
+    nubeEntra: async (v, el) => { const k = $('#nk').value.trim(); if (!k) { $('#ne').textContent = 'Escribe tu clave.'; return; } el.disabled = true; el.textContent = 'Conectando…'; const e = await Nube.entra(k); if (!Nube.unida()) { el.disabled = false; el.textContent = 'Conectar este aparato'; if ($('#ne')) $('#ne').textContent = e; return; } if (el.closest('#hoja')) cerrarHoja(); if (document.activeElement) document.activeElement.blur(); render(); toast(e || (S.listo ? 'Tu avance quedó guardado en internet' : 'Conectado. Arma tu plan y queda guardado en internet.')); },
+    nubeYa: async () => { toast(await Nube.sube() ? 'Tu avance está al día' : 'No se pudo guardar ahora. Se intenta solo en un rato.'); },
+    nubeSale: () => { Nube.sale(); render(); toast('Este aparato ya no guarda en internet. Tu avance sigue aquí y allá.'); },
+    borrar: () => hoja(`<h2>¿Borrar todo?</h2><p>Se pierden tus entrenamientos, medidas y peldaños${Nube.unida() ? ', también en internet y en tus otros aparatos' : ''}. No se puede deshacer.</p><div class="bots col"><button class="btn" data-a="cerrar">No, conservar</button><button class="lk rojo" data-a="borrarSi">Sí, borrar todo</button></div>`),
+    reiniciar: () => hoja(`<h2>¿Reiniciar desde cero?</h2><p>El plan, el historial, el test y las medidas vuelven a cero${Nube.unida() ? ' en todos tus aparatos' : ''}. Lo que llevas queda guardado en este dispositivo y puedes recuperarlo desde Ajustes${leerAntes() ? ', en lugar del avance anterior que tienes guardado' : ''}.</p><div class="bots col"><button class="btn" data-a="cerrar">No, seguir como estoy</button><button class="lk" data-a="reiniciarSi">Sí, reiniciar</button></div>`),
     reiniciarSi: () => { cerrarHoja(); const n = desdeCero(S); if (!n) { toast('No se pudo guardar tu avance, así que no reinicié nada.'); return; } S = n; ob = { i: 0 }; location.hash = '#/'; render(); },
     recuperar: () => { const a = leerAntes(); if (!a) return; hoja(`<h2>¿Recuperar tu avance anterior?</h2><p>Vuelve lo que tenías el ${corta(a.d)}: ${pl(a.s.logs.length, 'sesión', 'sesiones')}, tus medidas y tus peldaños. Lo de ahora queda guardado en su lugar.</p><div class="bots col"><button class="btn" data-a="cerrar">No, seguir como estoy</button><button class="lk" data-a="recuperarSi">Sí, recuperar</button></div>`); },
     recuperarSi: () => { const a = leerAntes(); cerrarHoja(); if (!a) return; try { localStorage.setItem(KV, JSON.stringify({ d: hoy(), s: S })); } catch (_) { toast('No se pudo guardar lo de ahora, así que no cambié nada.'); return; } S = ponAlDia(Object.assign(NUEVO(), a.s, { cero: 1 }), a.s); guardar(); location.hash = '#/'; render(); toast('Avance recuperado'); },
@@ -1805,7 +1938,7 @@ const App = (() => {
     const t = $('#v h1'); document.title = t ? `${t.textContent} - Gim` : 'Gim'; ultima = h || ' ';
   }
   function boot() {
-    S = cargar(); Salida.recupera();
+    Nube.parte(NUBE); Instalar.cuando(() => { const e = $('#inst'); if (e) e.innerHTML = instH(); }); S = cargar(); Salida.recupera();
     document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset.v, el); });
     document.addEventListener('pointerdown', abrirAudio, { passive: true });
     document.addEventListener('change', e => { const f = CH[e.target.dataset && e.target.dataset.c]; if (f) f(e.target); });
@@ -1974,13 +2107,23 @@ const Salida = (() => {
   let reciente = null, proxRuta = null, lazoN = null;
 
   // ---------- una salida guardada
-  const traza = id => { const z = leer(KR + id); if (!z) return null; try { return Gps.abrir(z); } catch (_) { return null; } };
+  const bajadas = {}, buscadas = {}; let arriba = null;
+  // los recorridos van aparte del avance: cada uno sube una vez, y en otro aparato se baja al abrir la salida
+  async function sube(pide) {
+    if (!arriba) arriba = new Set((await pide('/rutas', {})).ids);
+    for (const l of st().logs) if (l.g && !arriba.has(l.id)) { const z = localStorage.getItem(KR + l.id); if (z) { await pide('/guardar-ruta', { id: l.id, datos: z }); arriba.add(l.id); } }
+  }
+  async function baja(id) {
+    if (buscadas[id] || !Nube.unida()) return; buscadas[id] = 1;
+    try { const x = await Nube.pide('/ruta', { id }); if (!x.datos) return; bajadas[id] = JSON.parse(x.datos); pone(KR + id, bajadas[id]); if (location.hash === '#/salida/' + id) render(); } catch (_) { delete buscadas[id]; }
+  }
+  const traza = id => { const z = leer(KR + id) || bajadas[id]; if (!z) return null; try { return Gps.abrir(z); } catch (_) { return null; } };
   function silueta(id) { const t = traza(id); if (!t || t.pts.length < 2) return ic('bici'); const k = Math.cos(t.pts[0][0] * Math.PI / 180), q = Gps.simplificar(t.pts, 25).map(i => [t.pts[i][1] * k, -t.pts[i][0]]), xs = q.map(p => p[0]), ys = q.map(p => p[1]), a = Math.min(...xs), b = Math.min(...ys), w = Math.max(...xs) - a, h = Math.max(...ys) - b, e = 40 / Math.max(w, h, 1e-6); return `<svg class="sil" viewBox="0 0 48 48" aria-hidden="true"><path d="M${q.map(p => `${(24 + (p[0] - a - w / 2) * e).toFixed(1)} ${(24 + (p[1] - b - h / 2) * e).toFixed(1)}`).join('L')}"/></svg>`; }
   const conGps = (k = 'bici') => st().logs.filter(l => l.k === k && l.g);
   function marcasT(l) { const o = [], a = conGps('trote').filter(x => x.id !== l.id), v = l.vt || []; if (!a.length) return ['Tu primer trote registrado']; if (l.km > Math.max(...a.map(x => x.km))) o.push('Tu trote más largo'); const pr = a.filter(x => x.pz === l.pz).flatMap(x => x.vt || []); if (v.length && pr.length && Math.min(...v) < Math.min(...pr)) o.push('Tu vuelta más rápida'); return o; }
   function marcas(l) { if (l.k === 'trote') return marcasT(l); const o = [], a = conGps().filter(x => x.id !== l.id); if (!a.length) return ['Tu primera salida registrada']; if (l.km > Math.max(...a.map(x => x.km))) o.push('Tu salida más larga'); const b = a.filter(x => x.km >= 5); if (l.km >= 5 && b.length && l.vm > Math.max(...b.map(x => x.vm))) o.push('Tu mejor promedio en más de 5 km'); if (l.up > 60 && l.up > Math.max(...a.map(x => x.up || 0))) o.push('Tu mayor subida'); return o; }
   V.salida = id => {
-    const l = st().logs.find(x => x.id === +id); if (!l) { location.hash = '#/bici'; return ''; } const t = traza(l.id), nu = reciente === l.id, mk = nu ? marcas(l) : []; if (l.k === 'trote') return vTrote(l, t, nu, mk);
+    const l = st().logs.find(x => x.id === +id); if (!l) { location.hash = '#/bici'; return ''; } const t = traza(l.id), nu = reciente === l.id; if (!t && l.g) baja(l.id); const mk = nu ? marcas(l) : []; if (l.k === 'trote') return vTrote(l, t, nu, mk);
     return marco('bici', cab(nu ? 'Buena salida' : l.n ? esc(l.n) : `Salida del ${corta(l.d)}`, 'bici') + `${nu && l.duo ? Duo.logro() : ''}${mk.length ? `<p class="logro">${ic('ok')} ${mk.join('. ')}.</p>` : ''}${nu && l.d === hoy() ? App.x.siguiente() : ''}<div class="cols"><div>${t ? `<div class="mslot gr" id="slot"></div>` : ''}<dl class="cif"><div><dt>Kilómetros</dt><dd>${n2(l.km || 0)}</dd></div><div><dt>En movimiento</dt><dd>${hms(l.mov || l.min * 60)}</dd></div><div><dt>Promedio</dt><dd>${kph(l.vm || 0)} <small>km/h</small></dd></div><div><dt>Máxima</dt><dd>${kph(l.vx || 0)} <small>km/h</small></dd></div><div><dt>Subida</dt><dd>${l.up || 0} <small>m</small></dd></div><div><dt>Calorías</dt><dd>${l.kc || 0}</dd></div></dl><p class="nota">${App.x.DIAS[diaSem(l.d)]} ${corta(l.d)}${l.h ? `, partiste a las ${l.h}` : ''}. Tiempo total ${hms(l.tt || l.min * 60)}, con detenciones. Subida y calorías son aproximadas.</p>
     <h3 class="sep">¿Cómo se sintió?</h3>${seg('sRpe', [[3, 'Suave'], [5, 'Bien'], [8, 'Fuerte']], l.rpe).replace(/data-a="sRpe"/g, `data-a="sRpe" data-k="${l.id}"`)}</div><div>
     ${t && t.cortes.length ? `<h2>Cada kilómetro</h2>${parciales(t.cortes)}` : ''}${t && t.pts.some(p => p[3] != null) && l.km > .5 ? `<h2>Altura</h2>${altura(t)}` : ''}
@@ -2111,7 +2254,7 @@ const Salida = (() => {
   function irPor(r) { if (activa() && esT()) { toast('Termina primero el trote en curso'); return; } if (activa()) { G.ruta = r; G.giros = giros(r.l); G.ac = null; G.prog = 0; G.llego = 0; persiste(); } else proxRuta = r; location.hash = '#/salir'; }
   const cinta = () => activa() ? `<a class="cinta k-${G.dep}" href="#/${esT() ? 'trotar' : 'salir'}">${ic(esT() ? 'trote' : 'bici')}<span>${esT() ? 'Trote en curso' : 'Salida en curso'}</span><b id="bkm">${n2(G.r.m / 1000)} km</b></a>` : '';
   document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) persiste(); else { despierta(true); vigila(); } }); addEventListener('pagehide', () => persiste());
-  return { rescatar, recupera, cinta, activa, kmDe, metaKm, leeClima, traza, enlace, ultPos, metaV, mapaEn, donde, errGps, silueta, modo, ritmo, hms, kmTxt, n2, climaEn, esT, get G() { return G; }, get M() { return M; }, get X() { return X; }, KR };
+  return { sube, rescatar, recupera, cinta, activa, kmDe, metaKm, leeClima, traza, enlace, ultPos, metaV, mapaEn, donde, errGps, silueta, modo, ritmo, hms, kmTxt, n2, climaEn, esT, get G() { return G; }, get M() { return M; }, get X() { return X; }, KR };
 })();
 
 </script>
@@ -2286,7 +2429,7 @@ const Coach = (() => {
     const duras = S.logs.filter(x => x.rpe).slice(-3); if (duras.length === 3 && duras.every(x => x.rpe >= 8 && dias(x.d, h) < 9)) add(78, 'Vienen tres sesiones fuertes seguidas', 'Haz hoy algo suave o descansa. Ahí es donde el cuerpo se adapta.', 'entrenar/movilidad/' + ds, 'Hacer movilidad');
     const pp = S.med.filter(x => x.peso), a0 = pp[pp.length - 1], a1 = a0 && pp.filter(x => dias(x.d, a0.d) >= 12).pop(); if (a1) { const r = (a1.peso - a0.peso) / a1.peso * 100 / (dias(a1.d, a0.d) / 7); if (r > 1) add(82, 'Estás bajando de peso muy rápido', `Vas a ${num(r)}% por semana. Sobre 1% se pierde también músculo: come un poco más, sobre todo proteína.`, 'comida', 'Ver la comida'); }
     const ci = S.med.filter(x => x.cintura); if (ci.length > 1 && ci[ci.length - 1].cintura < ci[0].cintura - 1) add(40, `La cintura bajó ${num(ci[0].cintura - ci[ci.length - 1].cintura)} cm`, 'Eso es grasa que se fue. Mantén el ritmo que llevas.', 'avance', 'Ver el avance'); else if (dias(S.med.length ? S.med[S.med.length - 1].d : ini, h) >= 7) add(45, 'Mide tu cintura esta semana', 'En la mañana, a la altura del ombligo y sin apretar. Dice más que la balanza.', 'avance', 'Anotar medidas');
-    if (S.logs.length >= 10 && (!S.copia || dias(S.copia, h) > 30)) add(35, 'Guarda una copia de tu avance', 'Todo vive en este dispositivo. Una copia al mes te salva si lo cambias o lo pierdes.', 'ajustes', 'Ir a Ajustes');
+    if (S.logs.length && !Nube.unida()) add(83, 'Guarda tu avance en internet', 'Hoy está solo en este aparato. Con tu clave queda a salvo si lo cambias o lo pierdes.', 'ajustes', 'Ir a Ajustes');
     const TIP = [['Baja más lento', 'Cuenta 3 segundos en la bajada de cada repetición. Es la forma más simple de ganar músculo sin sumar peso.'], ['Proteína en el desayuno', 'Dos huevos o un yogur alto en proteína en la mañana te dejan cerca de la meta del día.'], ['Aprieta el abdomen siempre', 'En flexiones y remos el abdomen también trabaja, si lo mantienes firme. Son series de abdomen gratis.'], ['Duerme antes de entrenar más', 'Con menos de 6 horas de sueño rinde más una sesión corta que una larga.'], ['Bici después, no antes', 'Si haces las dos cosas el mismo día, parte por la fuerza y deja la bici para el final.'], ['El trote es para conversar', 'Si trotando no puedes decir una frase completa, baja el ritmo o camina un minuto. Ir más lento también cuenta.'], ['Deja dos en reserva', 'Termina la serie cuando sientas que podrías hacer una o dos más. Así llegas entero a la siguiente.'], ['Abdominales y grasa', 'Los abdominales hacen crecer el músculo. Que se vea depende de la comida y de los kilómetros en bici.']][Math.floor(deIso(h) / 864e5) % 8]; add(10, ...TIP);
     return o.sort((a, b) => b.p - a.p);
   }
