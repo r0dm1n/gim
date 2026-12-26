@@ -237,7 +237,7 @@ input:not([type=file]),select{min-height:50px;border:1.5px solid var(--l2);borde
 .gira{position:absolute;left:12px;bottom:10px;padding:6px 12px;border-radius:99px;background:rgba(21,35,59,.82);color:#fff;font-size:.86rem;font-weight:600;pointer-events:none}
 .esp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(3px)}.play .esp{inset:calc(60px + var(--st)) 0 0;height:calc(100% - 60px - var(--st))}
 /* la puerta y lo que viene del planner */
-#v.pta .obt{padding-top:26px}.pta .ver1{display:flex;align-items:center;gap:10px;min-height:44px}.pta .ver1 input{width:22px;height:22px}.pta .lk.cen{display:block;margin:12px auto 0}.pta .lk[hidden]{display:none}.pta .nota{margin-top:18px}
+#v.pta .obt{padding-top:26px}.ver1{display:flex;align-items:center;gap:10px;min-height:44px}.ver1 input{width:22px;height:22px}.pta .lk.cen{display:block;margin:12px auto 0}.pta .lk[hidden]{display:none}.pta .nota{margin-top:18px}
 .plr h3{font-size:1.25rem;margin-bottom:6px}.plr p{margin:0}
 
 </style>
@@ -1259,14 +1259,16 @@ const Tres = (() => {
 <script>
 // Guarda el avance también en internet y lo junta con el de los otros aparatos. Es el mismo archivo en Gim, Ajedrez y DJ.
 // El aparato siempre tiene su copia y la app funciona igual sin señal; lo pendiente sube cuando vuelve internet.
+// Gim entra con la clave. Con `libre` (Ajedrez y DJ) no se pide nada: el aparato recibe solo un cuaderno con un código al azar,
+// y con ese código otro aparato puede usar el mismo.
 const Nube = (() => {
-  const API = 'https://progreso-apps.muralaceriaconox.workers.dev', KT = 'nube-permiso';
+  const API = 'https://progreso-apps.muralaceriaconox.workers.dev', KF = 'nube-permiso', KC = 'cuaderno';
   let o = null, N = null, corre = null, otra = false, reloj = 0, error = '';
   const lee = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const pone = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } };
   const saca = k => { try { localStorage.removeItem(k); } catch (_) {} };
-  const kn = () => 'nube-' + o.app, texto = () => `{"rev":${N.rev},"ok":${N.ok},"base":${JSON.stringify(N.base)}}`;
-  const unida = () => !!lee(KT);
+  const kt = () => o && o.libre ? KC : KF, kn = () => (o.libre ? 'cuaderno-' : 'nube-') + o.app, texto = () => `{"rev":${N.rev},"ok":${N.ok},"de":"${N.de}","base":${JSON.stringify(N.base)}}`;
+  const unida = () => !!lee(kt()), codigo = () => { const t = o && o.libre && lee(KC); return t ? t.split('.')[0] : ''; }, vacia = () => ({ rev: 0, ok: 0, de: codigo(), base: null });
 
   // ---------- comparar y juntar
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -1296,18 +1298,25 @@ const Nube = (() => {
   }
 
   // ---------- hablar con internet. Todo va por POST para que ninguna copia guardada responda en su lugar
-  async function pide(ruta, c) {
-    const x = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + lee(KT) }, body: JSON.stringify(c), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
-    if (x.status === 401) { saca(KT); throw Error('permiso'); } if (!x.ok) throw Error('red'); return x.json();
+  async function pide(ruta, c, t = lee(kt())) {
+    const x = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify(c), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+    if (x.status === 401 && !o.libre) { saca(KF); throw Error('permiso'); } if (!x.ok) throw Error('red'); return x.json();
   }
   const mio = () => { const s = { ...o.estado() }; (o.aparte || []).forEach(k => delete s[k]); return s; };
   // cambia el estado de la app por dentro, sin reemplazarlo, y deja escrito junto a él lo último conocido
   function aplica(m) {
     const S = o.estado(), ap = o.aparte || []; Object.keys(S).forEach(k => { if (!(k in m) && !ap.includes(k)) delete S[k]; }); Object.entries(m).forEach(([k, v]) => { if (!ap.includes(k)) S[k] = v; }); return o.escribe();
   }
+  // el cuaderno se pide recién cuando hay algo que guardar. Si mientras tanto otra pestaña ya tenía uno, vale ese
+  async function estrena() {
+    if (!o.sirve(mio())) return false; const c = await pide('/nuevo', {}, ''); if (!lee(KC) && !pone(KC, c.permiso)) throw Error('lleno'); return true;
+  }
   async function vuelta() {
+    if (o.libre && !unida() && !await estrena()) return;
     for (let i = 0; i < 5; i++) {
-      const x = await pide('/leer', { app: o.app, rev: N.base ? N.rev : -1 }), hay = x.igual || x.datos, crudo = x.igual ? N.base : hay ? JSON.parse(x.datos) : null;
+      // todo el turno va al mismo cuaderno; si este aparato cambió de cuaderno, lo conocido del anterior no sirve
+      const t = lee(kt()); if (!t) return; if (N.de !== codigo()) N = vacia();
+      const x = await pide('/leer', { app: o.app, rev: N.base ? N.rev : -1 }, t), hay = x.igual || x.datos, crudo = x.igual ? N.base : hay ? JSON.parse(x.datos) : null;
       const l = mio(), pr = !N.base, sirve = !o.sirve || o.sirve(l); let m = l;
       if (hay) {
         const arma = d => o.normal ? o.normal(JSON.parse(JSON.stringify(d))) : JSON.parse(JSON.stringify(d)), r = arma(crudo); (o.aparte || []).forEach(k => delete r[k]);
@@ -1316,41 +1325,54 @@ const Nube = (() => {
         N.base = crudo; N.rev = x.rev; pone(kn(), texto());
       } else { if (!sirve) return; N.base = null; N.rev = 0; }
       if (!hay || !igual(m, crudo)) {
-        const t = JSON.stringify(m), y = await pide('/guardar', { app: o.app, rev: N.rev, datos: t }); if (!y.ok) continue;
-        N.base = JSON.parse(t); N.rev = y.rev;
+        const d = JSON.stringify(m), y = await pide('/guardar', { app: o.app, rev: N.rev, datos: d }, t); if (!y.ok) continue;
+        N.base = JSON.parse(d); N.rev = y.rev;
       }
       N.ok = Date.now(); pone(kn(), texto()); if (o.luego) await o.luego(pide); return;
     }
     throw Error('red');
   }
   function sube() {
-    if (!o || !unida()) return Promise.resolve(false); clearTimeout(reloj); if (corre) { otra = true; return corre; }
+    if (!o || !o.libre && !unida()) return Promise.resolve(false); clearTimeout(reloj); if (corre) { otra = true; return corre; }
     corre = vuelta().then(() => { error = ''; return true; }, e => { error = ['permiso', 'lleno'].includes(e.message) ? e.message : 'red'; return false; }).then(ok => { corre = null; if (o.avisa) o.avisa(); if (otra) { otra = false; reloj = setTimeout(sube, 300); } return ok; });
     return corre;
   }
   // la app avisa cada vez que guarda. Si otra pestaña dejó escrito algo distinto, se vuelve a dejar lo que corresponde a este estado
-  function toca() { if (!o || !unida()) return; const e = lee(kn()); if (N.base ? !e || !e.startsWith(`{"rev":${N.rev},`) : e) N.base ? pone(kn(), texto()) : saca(kn()); clearTimeout(reloj); reloj = setTimeout(sube, 1500); }
+  function toca() { if (!o || !o.libre && !unida()) return; const e = lee(kn()); if (N.base ? !e || !e.startsWith(`{"rev":${N.rev},`) : e) N.base ? pone(kn(), texto()) : saca(kn()); clearTimeout(reloj); reloj = setTimeout(sube, 1500); }
 
   async function entra(clave) {
     let x; try { x = await fetch(API + '/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clave }) }); } catch (_) { return 'No hay conexión. Prueba de nuevo con internet.'; }
     if (x.status === 403) return 'Esa no es la clave. Revísala y prueba de nuevo.'; if (x.status === 429) return 'Van muchos intentos. Espera 15 minutos.'; if (!x.ok) return 'No se pudo conectar. Prueba de nuevo en un rato.';
-    if (!pone(KT, (await x.json()).permiso)) return 'Este navegador no deja guardar datos. Sal del modo privado.';
+    if (!pone(KF, (await x.json()).permiso)) return 'Este navegador no deja guardar datos. Sal del modo privado.';
     return await sube() ? '' : 'La clave está bien, pero no se pudo guardar todavía. Se intenta solo en un rato.';
   }
-  function sale() { saca(KT); saca(kn()); N = { rev: 0, ok: 0, base: null }; error = ''; clearTimeout(reloj); }
+  // cambia la clave de Gim. Este aparato sigue adentro; los demás la piden de nuevo
+  async function renueva(actual, nueva) {
+    let x; try { x = await fetch(API + '/cambiar-clave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ actual, nueva }) }); } catch (_) { return 'No hay conexión. La clave no cambió. Prueba de nuevo con internet.'; }
+    if (x.status === 403) return 'La clave actual no es esa. Revísala y prueba de nuevo.'; if (x.status === 429) return 'Van muchos intentos. Espera 15 minutos.'; if (x.status === 400) return 'La clave nueva es muy corta: usa al menos 8 letras o números.'; if (!x.ok) return 'No se pudo cambiar. Prueba de nuevo en un rato.';
+    pone(KF, (await x.json()).permiso); error = ''; sube(); return '';
+  }
+  function sale() { saca(kt()); saca(kn()); N = vacia(); error = ''; clearTimeout(reloj); }
+  // pasa este aparato al cuaderno de otro: lo que hay en los dos se junta
+  async function cambia(cod) {
+    let x; try { x = await fetch(API + '/unir', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo: cod }) }); } catch (_) { return 'No hay conexión. Prueba de nuevo con internet.'; }
+    if (x.status === 403) return 'Ese código no existe. Revísalo y prueba de nuevo.'; if (x.status === 429) return 'Van muchos intentos. Espera 15 minutos.'; if (!x.ok) return 'No se pudo conectar. Prueba de nuevo en un rato.';
+    const c = await x.json(); if (corre) await corre; if (!pone(KC, c.permiso)) return 'Este navegador no deja guardar datos. Sal del modo privado.';
+    return await sube() ? '' : 'El código está bien, pero todavía no se pudo juntar. Se intenta solo en un rato.';
+  }
 
   // se llama antes de que la app lea su avance
   function parte(op) {
-    o = op; N = { rev: 0, ok: 0, base: null };
+    o = op; N = vacia();
     // si el avance de este aparato no está o no se puede leer, no hay nada en común: así un aparato vacío nunca borra lo de internet
-    try { const d = JSON.parse(lee(o.clave)), n = JSON.parse(lee(kn())); if (obj(d) && n && obj(n.base)) N = n; } catch (_) {}
-    const h = /^#clave=(.+)$/.exec(location.hash); if (h) { history.replaceState(null, '', location.pathname + location.search); }
+    try { const d = JSON.parse(lee(o.clave)), n = JSON.parse(lee(kn())); if (obj(d) && n && obj(n.base) && (n.de || '') === N.de) N = { ...n, de: N.de }; } catch (_) {}
+    const h = !o.libre && /^#clave=(.+)$/.exec(location.hash); if (h) { history.replaceState(null, '', location.pathname + location.search); }
     setTimeout(() => h ? entra(decodeURIComponent(h[1])).then(e => { if (o.dice) o.dice(e || 'Listo. Tu avance queda guardado en internet.'); if (o.avisa) o.avisa(); }) : sube(), 50);
     addEventListener('online', sube); document.addEventListener('visibilitychange', sube); setInterval(() => { if (!document.hidden) sube(); }, 180000);
   }
   const hora = t => { const d = new Date(t), h = d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }); return d.toDateString() === new Date().toDateString() ? `hoy a las ${h}` : `el ${d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })} a las ${h}`; };
-  const cuenta = () => !unida() ? error === 'permiso' ? 'La clave cambió. Escríbela de nuevo.' : '' : error === 'lleno' ? 'Este aparato no tiene espacio para guardar.' : error ? `Sin conexión. Lo nuevo sube solo cuando vuelva internet.${N.ok ? ` Última vez: ${hora(N.ok)}.` : ''}` : N.ok ? `Guardado en internet ${hora(N.ok)}.` : 'Guardando…';
-  return { parte, toca, sube, entra, sale, unida, cuenta, pide, _: { une, igual } };
+  const cuenta = () => o.libre && !unida() ? error === 'lleno' ? 'Este aparato no deja guardar datos.' : error ? 'Sin conexión. El progreso está en este aparato y sube solo cuando vuelva internet.' : 'Se guarda solo en internet apenas haya progreso.' : !unida() ? error === 'permiso' ? 'La clave cambió. Escríbela de nuevo.' : '' : error === 'lleno' ? 'Este aparato no tiene espacio para guardar.' : error ? `Sin conexión. Lo nuevo sube solo cuando vuelva internet.${N.ok ? ` Última vez: ${hora(N.ok)}.` : ''}` : N.ok ? `Guardado en internet ${hora(N.ok)}.` : 'Guardando…';
+  return { parte, toca, sube, entra, renueva, sale, unir: cambia, codigo: () => codigo().replace(/(.{4})(?=.)/g, '$1-'), unida, cuenta, pide, _: { une, igual } };
 })();
 
 </script>
@@ -1369,7 +1391,7 @@ const Puerta = (() => {
     if (document.querySelector('#puerta')) return;
     document.querySelector('#app').innerHTML = `<main id="v" class="ob pta" tabindex="-1"><div class="obf"><img src="foto/ancha.webp" alt=""></div><form id="puerta" class="obt"><h1>Gim</h1><p>Escribe tu clave para entrar. Se pide una vez en este aparato y después abre siempre, también sin internet.</p>
       <label class="cam">Tu clave<input class="txt" id="pk" type="password" autocapitalize="none" autocomplete="current-password" autocorrect="off" spellcheck="false"></label><label class="ver1"><input type="checkbox" id="pv">Mostrar lo que escribo</label><p class="err" id="pe" role="alert"></p>
-      <button class="btn gr">Entrar</button><button type="button" class="lk cen" id="pp" hidden>Entrar sin conexión por ahora</button><p class="nota">Es la misma clave con que guardas tu avance de Gim, ajedrez y DJ.${App.S.listo ? ' Tu avance sigue en este aparato, no se pierde nada.' : ''}</p></form></main>`;
+      <button class="btn gr">Entrar</button><button type="button" class="lk cen" id="pp" hidden>Entrar sin conexión por ahora</button><p class="nota">Es la misma clave con que tu avance se guarda en internet.${App.S.listo ? ' Tu avance sigue en este aparato, no se pierde nada.' : ''}</p></form></main>`;
     document.title = 'Gim'; const $ = s => document.querySelector(s), f = $('#puerta'), b = f.querySelector('.btn');
     $('#pv').onchange = e => { $('#pk').type = e.target.checked ? 'text' : 'password'; };
     $('#pp').onclick = () => { pase = true; App.render(); };
@@ -1736,7 +1758,7 @@ const App = (() => {
     <h2>Avisos</h2>${chk('cfg', 'sonido', S.cfg.sonido, 'Sonidos', 'En iPhone, quita el modo silencio para oírlos.')}${chk('cfg', 'voz', S.cfg.voz, 'Voz que anuncia cada ejercicio', 'Sirve para la bici, sin mirar la pantalla.')}
     <h2>Tu nombre</h2><input class="txt" data-i="nombre" value="${esc(S.nombre)}" maxlength="30" aria-label="Tu nombre" autocomplete="given-name">
     <h2>Tu avance en internet</h2><div id="nube">${nubeH()}</div>
-    <h2>Entrada con clave</h2><p class="nota">Gim pide tu clave una vez en cada aparato. Si vas a prestar este, ciérralo: para volver a entrar necesitas la clave e internet. Tu avance no se borra, y ajedrez y DJ siguen igual.</p><button class="btn sec" data-a="cierra">Cerrar Gim con clave</button>
+    <h2>Entrada con clave</h2><p class="nota">Gim pide tu clave una vez en cada aparato. Si vas a prestar este, ciérralo: para volver a entrar necesitas la clave e internet. Tu avance no se borra, y ajedrez y DJ siguen igual.</p><div class="bots"><button class="btn sec" data-a="claveHoja">Cambiar clave</button><button class="btn sec" data-a="cierra">Cerrar Gim con clave</button></div>
     ${Instalar.puesta() ? '' : `<h2>Tenerla como aplicación</h2><div id="inst">${instH()}</div>`}
     <h2>Copia en un archivo</h2><p class="nota">Por si quieres tener tu avance también en un archivo tuyo.</p><div class="bots"><button class="btn sec" data-a="exportar">Guardar copia</button><label class="btn sec">Cargar copia<input type="file" accept=".json,application/json" data-c="importar" hidden></label></div>
     ${leerAntes() ? `<button class="lk" data-a="recuperar">Recuperar mi avance anterior</button>` : ''}<button class="lk" data-a="reiniciar">Reiniciar el plan desde cero</button>
@@ -1939,6 +1961,12 @@ const App = (() => {
     nubeHoja: () => hoja(`<h2>Traer mi avance</h2><p>Escribe la clave que usas en tus otros aparatos.</p>${claveH()}`),
     nubeEntra: async (v, el) => { const k = $('#nk').value.trim(); if (!k) { $('#ne').textContent = 'Escribe tu clave.'; return; } el.disabled = true; el.textContent = 'Conectando…'; const e = await Nube.entra(k); if (!Nube.unida()) { el.disabled = false; el.textContent = 'Conectar este aparato'; if ($('#ne')) $('#ne').textContent = e; return; } Puerta.abre(); if (el.closest('#hoja')) cerrarHoja(); if (document.activeElement) document.activeElement.blur(); render(); toast(e || (S.listo ? 'Tu avance quedó guardado en internet' : 'Conectado. Arma tu plan y queda guardado en internet.')); },
     nubeYa: async () => { toast(await Nube.sube() ? 'Tu avance está al día' : 'No se pudo guardar ahora. Se intenta solo en un rato.'); },
+    claveHoja: () => { hoja(`<h2>Cambiar clave</h2><form id="cc"><label class="cam">Clave actual<input class="txt" id="ca" type="password" autocapitalize="none" autocomplete="current-password" autocorrect="off" spellcheck="false"></label><label class="cam">Clave nueva<input class="txt" id="cn" type="password" autocapitalize="none" autocomplete="new-password" autocorrect="off" spellcheck="false" aria-describedby="cd"></label><p class="nota" id="cd">Al menos 8 letras o números. Da lo mismo escribirla después con mayúsculas o signos, o sin ellos.</p><label class="cam">Repite la clave nueva<input class="txt" id="cr" type="password" autocapitalize="none" autocomplete="new-password" autocorrect="off" spellcheck="false"></label><label class="ver1"><input type="checkbox" id="cv">Mostrar lo que escribo</label><p class="err" id="ce" role="alert"></p><button class="btn gr">Cambiar clave</button><p class="nota">Tu avance no se toca. En tus otros aparatos, Gim pedirá la clave nueva una vez.</p></form>`);
+      $('#cv').onchange = e => ['#ca', '#cn', '#cr'].forEach(k => { $(k).type = e.target.checked ? 'text' : 'password'; });
+      $('#cc').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), [a, n, r] = ['#ca', '#cn', '#cr'].map(k => $(k).value.trim()), di = t => { $('#ce').textContent = t; };
+        if (!a) return di('Escribe la clave actual.'); if (n.normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 8) return di('La clave nueva es muy corta: usa al menos 8 letras o números.'); if (n !== r) return di('Las dos claves nuevas no son iguales.');
+        b.disabled = true; b.textContent = 'Cambiando…'; di(''); const m = await Nube.renueva(a, n); if (m) { if (f.isConnected) { b.disabled = false; b.textContent = 'Cambiar clave'; di(m); } else toast(m); return; }
+        Puerta.abre(); if (f.isConnected) cerrarHoja(); if (quieto()) render(); toast('Clave cambiada. En tus otros aparatos escribe la nueva.'); }; },
     cierra: () => { if (!Puerta.cierra()) { toast('Termina primero lo que tienes en curso.'); return; } render(); },
     nubeSale: () => { Nube.sale(); render(); toast('Este aparato ya no guarda en internet. Tu avance sigue aquí y allá.'); },
     borrar: () => hoja(`<h2>¿Borrar todo?</h2><p>Se pierden tus entrenamientos, medidas y peldaños${Nube.unida() ? ', también en internet y en tus otros aparatos' : ''}. No se puede deshacer.</p><div class="bots col"><button class="btn" data-a="cerrar">No, conservar</button><button class="lk rojo" data-a="borrarSi">Sí, borrar todo</button></div>`),
